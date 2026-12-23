@@ -28,8 +28,6 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacin
 code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
 button{font-family:inherit;}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:-1px;padding:0;border:0;}
-.inp{box-sizing:border-box;width:100%;height:46px;background:#0F1620;border:1px solid #2A3746;border-radius:14px;color:#E8EEF4;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:15px;padding:0 12px;}
-.inp::placeholder{color:#6E7C8C;}
 </style>
 </helmet>
 <div style="width: 390px; height: 844px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; background: #0B0F14; position: relative; overflow: hidden; font-size: 15px;">
@@ -39,9 +37,8 @@ button{font-family:inherit;}
     <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
       <div style="display: flex; flex-direction: column; gap: 3px; min-width: 0;">
         <h1 style="font-size: 27px; line-height: 1.1; font-weight: 700; color: #E8EEF4;">Giriş</h1>
-        <div class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #93A2B3;">SUPABASE AUTH</div>
+        <div class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #93A2B3;">SIGN IN WITH APPLE</div>
       </div>
-      <a href="#kilit" style="height: 44px; display: flex; align-items: center; text-decoration: none; color: #93A2B3; font-size: 14px; white-space: nowrap; flex-shrink: 0;">Kilit ekranı</a>
     </div>
 
     <!-- ADIM GÖSTERGESİ -->
@@ -55,57 +52,47 @@ button{font-family:inherit;}
   <!-- İÇERİK -->
   <div style="flex: 1; min-height: 0; padding: 12px 16px 18px; display: flex; flex-direction: column; gap: 12px;">
 
-    <!-- FORM -->
-    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 12px; display: flex; flex-direction: column; gap: 10px; flex-shrink: 0;">
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label for="giris-eposta" style="font-size: 12px; font-weight: 600; color: #93A2B3; cursor: pointer;">E-posta</label>
-        <input type="email" class="inp" id="giris-eposta" name="giris-eposta" placeholder="o···@···.com" autocomplete="username">
-      </div>
-      <div style="display: flex; flex-direction: column; gap: 6px;">
-        <label for="giris-sifre" style="font-size: 12px; font-weight: 600; color: #93A2B3; cursor: pointer;">Şifre</label>
-        <input type="password" class="inp" id="giris-sifre" name="giris-sifre" placeholder="············" autocomplete="current-password">
-      </div>
-    </div>
-
-    <button type="button" style="height: 50px; flex-shrink: 0; background: #4CC2FF; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 9px; cursor: pointer; color: #0B0F14; font-size: 16px; font-weight: 600;">
-      Devam et
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#0B0F14" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15"></path><path d="m13 6 6 6-6 6"></path></svg>
+    <!-- APPLE İLE GİRİŞ -->
+    <button type="button" style="height: 50px; flex-shrink: 0; background: #FFFFFF; border: 0; border-radius: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; color: #000000; font-family: -apple-system, 'SF Pro Text', 'IBM Plex Sans', system-ui, sans-serif; font-size: 18px; font-weight: 600;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="#000000" aria-hidden="true"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"></path></svg>
+      Apple ile giriş yap
     </button>
 
-    <a href="#sifre-sifirlama" style="height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; text-decoration: none; color: #4CC2FF; font-size: 14px; font-weight: 500;">Şifremi unuttum</a>
+    <button type="button" style="height: 48px; flex-shrink: 0; background: transparent; border: 1px solid #2A3746; border-radius: 12px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #E8EEF4; font-size: 15px; font-weight: 600;">Hesap açmadan devam et</button>
 
-    <!-- BİLGİ KARTI -->
-    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
-      <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93A2B3;">BUNDAN SONRA NE OLUR</h2>
+    <!-- HESAP NE İÇİN -->
+    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
+      <h2 style="font-size: 14px; font-weight: 600; color: #E8EEF4;">Hesap ne için gerekli</h2>
+      <div style="font-size: 13px; line-height: 1.45; color: #93A2B3;">Araç bağlantısı hesap istemez: güven BLE eşleşmesine dayanır, araç yakındayken internet gerekmez. Hesap yalnızca konum geçmişi, sürüş kaydı senkronu ve uzaktan erişim içindir; üçü de 3. faz.</div>
+    </div>
 
-      <div style="display: flex; flex-direction: column;">
-        <div style="display: flex; align-items: center; gap: 9px; height: 30px; border-bottom: 1px solid #2A3746;">
+    <!-- BUNDAN SONRA -->
+    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
+      <h2 style="font-size: 14px; font-weight: 600; color: #E8EEF4;">Bundan sonra ne olur</h2>
+      <div style="display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; gap: 10px;">
           <span class="mono" style="font-size: 11px; color: #4CC2FF; flex-shrink: 0;">1</span>
-          <span style="font-size: 13px; color: #E8EEF4; white-space: nowrap;">TOTP doğrulaması istenir</span>
-          <span style="flex: 1;"></span>
-          <span class="mono" style="font-size: 10px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0;">MFA</span>
+          <span style="font-size: 13px; line-height: 1.4; color: #E8EEF4;">Apple kimliği doğrular; şifre ne oluşturulur ne sorulur.</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 9px; height: 30px; border-bottom: 1px solid #2A3746;">
+        <div style="display: flex; align-items: baseline; gap: 10px;">
           <span class="mono" style="font-size: 11px; color: #4CC2FF; flex-shrink: 0;">2</span>
-          <span style="font-size: 13px; color: #E8EEF4; white-space: nowrap;">Refresh token Keychain'e yazılır</span>
-          <span style="flex: 1;"></span>
-          <span class="mono" style="font-size: 10px; color: #93A2B3; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0;">Keychain</span>
+          <span style="font-size: 13px; line-height: 1.4; color: #E8EEF4;">İki adımlı doğrulama açıksa TOTP kodu istenir.</span>
         </div>
-        <div style="display: flex; align-items: center; gap: 9px; height: 30px;">
+        <div style="display: flex; align-items: baseline; gap: 10px;">
           <span class="mono" style="font-size: 11px; color: #4CC2FF; flex-shrink: 0;">3</span>
-          <span style="font-size: 13px; color: #E8EEF4; white-space: nowrap;">Bu ekran bir daha görünmez</span>
-          <span style="flex: 1;"></span>
-          <span class="mono" style="font-size: 10px; color: #93A2B3; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 2px 8px; white-space: nowrap; flex-shrink: 0;">kalıcı oturum</span>
+          <span style="font-size: 13px; line-height: 1.4; color: #E8EEF4;">Refresh token Keychain'e biyometrik korumayla yazılır.</span>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 10px;">
+          <span class="mono" style="font-size: 11px; color: #4CC2FF; flex-shrink: 0;">4</span>
+          <span style="font-size: 13px; line-height: 1.4; color: #E8EEF4;">Bir daha bu ekran görünmez; açılışta Face ID yeter.</span>
         </div>
       </div>
-
-      <div style="font-size: 12px; line-height: 1.45; color: #93A2B3;">Keychain girdisi biometryCurrentSet ile korunur. Face ID bu ekranın yerini almaz: Keychain'deki refresh token'ı açar, sunucuya karşı kimlik yine Supabase JWT'dir.</div>
     </div>
 
     <!-- KURAL -->
-    <div style="background: rgba(255,90,90,0.08); border: 1px solid #FF5A5A; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 7px; flex-shrink: 0;">
-      <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #FF5A5A;">KURAL</div>
-      <div style="font-size: 13px; line-height: 1.45; color: #E8EEF4;">Şifre uygulamada saklanmaz. Uygulamanın tuttuğu tek sır Keychain'deki refresh token'dır.</div>
+    <div style="background: rgba(255,90,90,0.08); border: 1px solid #FF5A5A; border-radius: 12px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; flex-shrink: 0;">
+      <div style="font-size: 14px; font-weight: 600; color: #FF8F8F;">Bu uygulamada şifre yoktur</div>
+      <div style="font-size: 13px; line-height: 1.45; color: #E8EEF4;">Apple'ın döndürdüğü kimlik jetonunu sunucuda Supabase doğrular. Uygulamanın tuttuğu tek sır Keychain'deki refresh token'dır. Face ID bu girişin yerini almaz, yalnızca o token'ı açar.</div>
     </div>
 
     <span style="flex: 1; min-height: 0;"></span>

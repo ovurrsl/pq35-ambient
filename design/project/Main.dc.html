@@ -28,7 +28,7 @@ h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacin
 code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
 </style>
 </helmet>
-<div style="width: 1600px; height: 1100px; box-sizing: border-box; padding: 56px 64px 48px; display: flex; flex-direction: column; gap: 28px; background: #0B0F14; position: relative; overflow: hidden;">
+<div style="width: 1600px; height: 1100px; box-sizing: border-box; padding: 56px 64px 48px; display: flex; flex-direction: column; gap: 24px; background: #0B0F14; position: relative; overflow: hidden;">
 
   <div style="position: absolute; top: 0; left: 0; width: 1600px; height: 4px; background: #4CC2FF; box-shadow: 0 0 24px 2px rgba(76,194,255,0.55);"></div>
 
@@ -39,7 +39,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <h1 style="font-size: 58px; line-height: 1.0; font-weight: 700; color: #E8EEF4; letter-spacing: -0.02em;">PQ35-AMBIENT</h1>
       <div style="font-size: 17px; line-height: 1.5; color: #93A2B3;">2016 VW Scirocco · PQ35 · CAN tetiklemeli ambiyans aydınlatma</div>
     </div>
-    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #93A2B3; text-align: right; line-height: 1.8;">YOL A · REV.2<br>18 Eylül 2026<br><span style="color: #6E7C8C;">github.com/ovurrsl/pq35-ambient</span></div>
+    <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #93A2B3; text-align: right; line-height: 1.8;">YOL A · REV.3<br>23 Aralık 2026<br><span style="color: #6E7C8C;">github.com/ovurrsl/pq35-ambient</span></div>
   </div>
 
   <!-- ORTA SIRA: ÖZET + YOL A -->
@@ -56,12 +56,12 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
         <div style="display: flex; flex-wrap: wrap; gap: 8px;">
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">7 zon · 7 veri hattı</span>
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">Komfort-CAN 100 kbps</span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">ESP32-S3 · Arduino Nano ESP32</span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">TWAI LISTEN-ONLY</span>
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">v1: Kl.15</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">Nano ESP32 (S3)</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">TWAI LISTEN-ONLY</span>
+          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: rgba(176,140,255,0.10); border: 1px solid #B08CFF; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">SIM808 · 3. faz</span>
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">2 CAN kanalı · 100k + 500k</span>
           <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">12 V şerit · kendi sigortası</span>
-          <span style="font-family: 'JetBrains Mono', monospace; font-size: 12px; font-weight: 500; color: #E8EEF4; background: rgba(176,140,255,0.10); border: 1px solid #B08CFF; border-radius: 999px; padding: 5px 11px; white-space: nowrap;">SIM808 · 3. faz</span>
         </div>
       </div>
     </div>
@@ -117,53 +117,81 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
 
       <div style="background: rgba(76,194,255,0.10); border: 1px solid #4CC2FF; border-radius: 12px; padding: 12px 16px; display: flex; flex-direction: column; gap: 6px;">
         <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #4CC2FF;">BENİMSENEN — YOL A</div>
-        <div style="font-size: 14px; line-height: 1.5; color: #E8EEF4;">Şeritleri ESP32 kendisi sürer. Renk ve parlaklık iOS uygulamasından gelir. Komfort-CAN yalnızca tetik kaynağıdır: kapı aç/kapa · kilit aç/kapa · far / gece · sinyal · hız 0x351 · devir 0x353. Hız ve devir 100 kbps hatta yansıtıldığı için tetikler tek transceiver ile çözülür; Antriebs 500 kbps kanalı 2. fazda Kontrolcü B’nin (GIGA R1) dahili FDCAN’iyle eklenir.</div>
+        <div style="font-size: 14px; line-height: 1.5; color: #E8EEF4;">Şeritleri ESP32 kendisi sürer. Renk ve parlaklık iOS uygulamasından gelir. Komfort-CAN yalnızca tetik kaynağıdır: kapı aç/kapa · kilit aç/kapa · far / gece · sinyal · hız 0x351 · devir 0x353. Hız ve devir 100 kbps hatta yansıtıldığı için tetikler tek transceiver ile çözülür; Antriebs 500 kbps kanalı 2. fazda Kontrolcü B’nin (GIGA R1) dahili FDCAN’i ve harici bir transceiver ile eklenir.</div>
       </div>
 
       <div style="display: flex; align-items: baseline; gap: 10px;">
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #93A2B3; border: 1px solid #2A3746; border-radius: 4px; padding: 2px 7px; white-space: nowrap;">YOL B — PANO 11</span>
+        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: #93A2B3; border: 1px solid #2A3746; border-radius: 4px; padding: 2px 7px; white-space: nowrap;">YOL B — PANO 12</span>
         <span style="font-size: 13px; line-height: 1.45; color: #93A2B3;">Eşik: (a) kodlama MIB2 ambiyans menüsünü PQ35'te gerçekten gösterirse VE (b) renk değişince tekrarlanabilir bir Komfort-CAN frame'i yakalanırsa. İkisi de yoksa Yol A'da kalınır.</span>
       </div>
     </div>
   </div>
 
   <!-- İÇİNDEKİLER -->
-  <div style="height: 180px; flex-shrink: 0; display: flex; gap: 20px;">
-    <div style="flex: 1; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
-      <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #4CC2FF;">01–04 · SİSTEM VE ARAÇ</h2>
-      <div style="font-size: 13px; line-height: 1.55; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">01</span> Kapak ve özet<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">02</span> Araç ağları<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">03</span> Sistem mimarisi<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">04</span> LED bölge haritası</div>
-    </div>
-    <div style="flex: 1; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
-      <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #46D98A;">05–08 · KURULUM VE DAVRANIŞ</h2>
-      <div style="font-size: 13px; line-height: 1.55; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">05</span> Kablolama ve pinout<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">06</span> Güvenli kurulum<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">07</span> Davranış makinesi<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">08</span> Yol haritası — 7 faz</div>
-    </div>
-    <div style="flex: 1; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
-      <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #FF9F45;">09–12 · MALZEME VE KODLAMA</h2>
-      <div style="font-size: 13px; line-height: 1.55; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">09</span> Malzeme listesi ve risk kaydı<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">10</span> DIY VAG kodlama<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">11</span> Yol B — MIB2 renk keşfi<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">12</span> Ses donanımı — BTL tuzağı</div>
-    </div>
-    <div style="flex: 2; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px; min-width: 0;">
-      <div style="display: flex; align-items: baseline; gap: 10px;">
-        <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #B98BFF;">13–32 · iOS · 20 EKRAN</h2>
-        <span style="flex: 1;"></span>
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #93A2B3; white-space: nowrap;">11 kontrol · 9 kimlik</span>
+  <div style="height: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 16px;">
+    <div style="flex: 1; min-height: 0; display: flex; gap: 14px;">
+      <div style="flex: 1; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #4CC2FF; white-space: nowrap;">Sistem ve araç</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">01</span> Kapak ve özet<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">02</span> Araç ağları<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">03</span> Sistem mimarisi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">04</span> LED bölge haritası</div></div>
       </div>
-      <div style="display: flex; gap: 12px;">
-        <div style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #E8EEF4;">Bölgeler<br>Bölge detayı<br>CAN olayları<br>Araç · canlı veri<br>Renk stüdyosu</div>
-        <div style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #E8EEF4;">Konum<br>İletişim<br>Sahneler<br>Gizli özellikler<br>Animasyon · Ses tepkili</div>
-        <div style="width: 1px; background: #2A3746; flex-shrink: 0;"></div>
-        <div style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #B98BFF;">Kurulum<br>Uygulama kilidi<br>Giriş<br>Doğrulama · TOTP<br>Eşleştirme</div>
-        <div style="flex: 1; min-width: 0; font-size: 12px; line-height: 1.5; color: #B98BFF;">Komut onayı<br>Ayarlar<br>Güvenlik<br>Cihazlar</div>
+      <div style="flex: 1; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #46D98A; white-space: nowrap;">Kurulum ve davranış</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">05</span> Kablolama ve pinout<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">06</span> Güvenli kurulum<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">07</span> Davranış makinesi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">08</span> Yol haritası ve durum</div></div>
+      </div>
+      <div style="flex: 1; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #FF9F45; white-space: nowrap;">Malzeme ve kodlama</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">09</span> Malzeme ve risk<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">10</span> Kullanılacak ekipmanlar<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">11</span> DIY VAG kodlama<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">12</span> Yol B: MIB2 renk keşfi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">13</span> Ses donanımı</div></div>
+      </div>
+      <div style="flex: 1; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #3FD98A; white-space: nowrap;">Bulut ve uzaktan erişim</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">41</span> Güvenlik mimarisi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">42</span> Yığın mimarisi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">43</span> Uzaktan erişim, GSM</div></div>
+      </div>
+      <div style="flex: 0.8; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #3FD9C7; white-space: nowrap;">Sürüş verisi</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">44</span> Sürüş kaydı<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">45</span> Performans ölçümü</div></div>
+      </div>
+      <div style="flex: 1; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #E5533D; white-space: nowrap;">Egzoz ve hava</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">46</span> Varex egzoz valfi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">47</span> Hava mimarisi<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">48</span> Hava kablolaması<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">49</span> Sürtme koruması<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">50</span> Dengeleme ve yol tutuş</div></div>
       </div>
     </div>
-    <div style="flex: 1; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 8px;">
-      <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #3FD98A;">33–37 · BULUT VE GÜVENLİK</h2>
-      <div style="font-size: 13px; line-height: 1.55; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">33</span> Web paneli — genel bakış<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">34</span> Panel — konum ve rota<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">35</span> Panel — cihazlar ve yetki<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">36</span> Güvenlik mimarisi<br><span style="font-family: 'JetBrains Mono', monospace; color: #93A2B3;">37</span> Yığın — Expo · Supabase</div>
+    <div style="flex: 1; min-height: 0; display: flex; gap: 14px;">
+      <div style="flex: 2.6; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #B98BFF; white-space: nowrap;">iPhone, kontrol ekranları</h2><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #93A2B3; white-space: nowrap;">14–31</span>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;">Bölgeler<br>Bölge detayı<br>Renk stüdyosu<br>Animasyon<br>Ses tepkili</div><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;">Egzoz<br>Hava süspansiyon<br>Hava hafızası<br>Hava dengesi<br>CAN olayları</div><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;">Araç, canlı veri<br>Performans<br>Sürüşler<br>Sürüş detayı<br>Konum</div><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;">İletişim<br>Sahneler ve bağlantı<br>Gizli özellikler</div></div>
+      </div>
+      <div style="flex: 1.35; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #B98BFF; white-space: nowrap;">iPhone, kimlik ve ayarlar</h2><span style="font-family: 'JetBrains Mono', monospace; font-size: 10px; color: #93A2B3; white-space: nowrap;">32–40</span>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;">Kurulum<br>Uygulama kilidi<br>Giriş<br>İki adımlı doğrulama<br>Eşleştirme</div><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;">Komut onayı<br>Ayarlar<br>Güvenlik<br>Cihazlar</div></div>
+      </div>
+      <div style="flex: 0.85; min-width: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 16px; display: flex; flex-direction: column; gap: 7px;">
+        <div style="display: flex; align-items: baseline; justify-content: space-between; gap: 10px;">
+          <h2 style="font-size: 12px; line-height: 15px; font-weight: 600; letter-spacing: 0.04em; color: #7C8CFF; white-space: nowrap;">iPad, geniş ekran</h2>
+        </div>
+        <div style="display: flex; gap: 12px;"><div style="flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">51</span> Genel bakış<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">52</span> Konum ve sürüşler<br><span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; line-height: 1; color: #93A2B3;">53</span> Cihazlar</div></div>
+      </div>
     </div>
   </div>
 
   <!-- KÜNYE -->
   <div style="height: 40px; flex-shrink: 0; border-top: 1px solid #2A3746; padding-top: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px;">
-    <div style="font-size: 13px; color: #FFB020;">Plan durumu: tasarım — araçta hiçbir işlem yapılmadı.</div>
+    <div style="font-size: 13px; color: #FFB020;">Durum: 1. ve 2. aşama arasında. Araçta hiçbir işlem yapılmadı, araçtan CAN logu alınmadı. Ayrıntı pano 08.</div>
     <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #6E7C8C; text-align: right;">Kaynak: proje dökümü · Araştırma Raporu 1-2 · Scirocco elektrik şeması</div>
   </div>
 

@@ -29,9 +29,9 @@ button{font-family:inherit;}
 
   <!-- BAŞLIK -->
   <div style="padding: 12px 16px 6px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0;">
-    <a href="#bolgeler" style="display: inline-flex; align-items: center; gap: 4px; height: 34px; text-decoration: none; color: #4CC2FF; font-size: 15px; align-self: flex-start;">
+    <a href="#arac" style="display: inline-flex; align-items: center; gap: 4px; height: 34px; text-decoration: none; color: #4CC2FF; font-size: 15px; align-self: flex-start;">
       <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4CC2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
-      Bölgeler
+      Araç
     </a>
     <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
       <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
@@ -43,12 +43,12 @@ button{font-family:inherit;}
   </div>
 
   <!-- İÇERİK -->
-  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 0 16px 8px; display: flex; flex-direction: column; gap: 10px;">
+  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 0 16px 8px; display: flex; flex-direction: column; gap: 8px;">
 
     <!-- VALF DURUMU -->
     <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 14px 13px 12px; display: flex; flex-direction: column; gap: 11px; flex-shrink: 0;">
 
-      <svg width="120" height="120" viewBox="0 0 120 120" fill="none" aria-label="Valf açık" style="display: block; margin: 0 auto;">
+      <svg width="96" height="96" viewBox="0 0 120 120" fill="none" aria-label="Valf açık" style="display: block; margin: 0 auto;">
         <circle cx="60" cy="60" r="46" stroke="#2A3746" stroke-width="2" fill="none"></circle>
         <circle cx="60" cy="60" r="46" stroke="#3FD98A" stroke-width="4" fill="none" stroke-dasharray="204 289" stroke-linecap="round" transform="rotate(-90 60 60)"></circle>
         <path d="M32 60h56" stroke="#3FD98A" stroke-width="5" stroke-linecap="round"></path>
@@ -70,7 +70,7 @@ button{font-family:inherit;}
     <!-- OTOMATİK MOD -->
     <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 4px 0 4px; display: flex; flex-direction: column; flex-shrink: 0;">
 
-      <label for="egzoz-oto" style="display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 8px 13px; cursor: pointer;">
+      <label for="egzoz-oto" style="display: flex; align-items: center; gap: 11px; min-height: 52px; padding: 0 13px; cursor: pointer;">
         <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">
           <span style="font-size: 15px; font-weight: 500; color: #E8EEF4;">Otomatik mod</span>
           <span style="font-size: 11px; color: #6E7C8C;">Devir ve hız eşiğine göre aç-kapat</span>
@@ -79,13 +79,13 @@ button{font-family:inherit;}
         <span style="width: 50px; height: 30px; border-radius: 999px; background: #3FD98A; position: relative; flex-shrink: 0;"><span style="position: absolute; top: 3px; left: 23px; width: 24px; height: 24px; border-radius: 999px; background: #0B0F14;"></span></span>
       </label>
 
-      <div style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 13px; border-top: 1px solid rgba(232,238,244,0.07);">
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 13px; border-top: 1px solid rgba(232,238,244,0.07);">
         <span style="flex: 1; min-width: 0; font-size: 15px; color: #E8EEF4;">Devir eşiği</span>
         <span class="mono" style="font-size: 15px; color: #6E7C8C;">—</span>
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.06em; color: #FFB020; border: 1px dashed #FFB020; border-radius: 4px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0;">ARAÇTA</span>
       </div>
 
-      <div style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 6px 13px; border-top: 1px solid rgba(232,238,244,0.07);">
+      <div style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 13px; border-top: 1px solid rgba(232,238,244,0.07);">
         <span style="flex: 1; min-width: 0; font-size: 15px; color: #E8EEF4;">Hız eşiği</span>
         <span class="mono" style="font-size: 15px; color: #6E7C8C;">—</span>
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.06em; color: #FFB020; border: 1px dashed #FFB020; border-radius: 4px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0;">ARAÇTA</span>
@@ -122,6 +122,30 @@ button{font-family:inherit;}
       <span style="font-size: 11px; line-height: 1.4; color: #6E7C8C;">Egzoz kontrolü misafir yetkisinde kapalıdır.</span>
     </div>
 
+  </div>
+
+  <!-- SEKME ÇUBUĞU -->
+  <div style="height: 72px; flex-shrink: 0; border-top: 1px solid rgba(232,238,244,0.12); background: rgba(13,19,27,0.68); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); display: flex; align-items: stretch; padding: 0 4px;">
+    <a href="#bolgeler" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"></rect></svg>
+      <span style="font-size: 10px;">Bölgeler</span>
+    </a>
+    <a href="#olaylar" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h5.5L10.5 21 19 10.5h-5.6L13 3z"></path></svg>
+      <span style="font-size: 10px;">Olaylar</span>
+    </a>
+    <a href="#arac" aria-current="page" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #4CC2FF; padding-bottom: 8px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 17.5a9 9 0 1 1 16.4 0"></path><path d="m12 13.4 4.2-4.7"></path><circle cx="12" cy="17" r="1.7"></circle></svg>
+      <span style="font-size: 10px; font-weight: 600;">Araç</span>
+    </a>
+    <a href="#sahneler" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"></path><path d="M3 13.5 12 18.5l9-5"></path></svg>
+      <span style="font-size: 10px;">Sahneler</span>
+    </a>
+    <a href="#ayarlar" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.3"></circle><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6"></path></svg>
+      <span style="font-size: 10px;">Ayarlar</span>
+    </a>
   </div>
 
 </div>

@@ -43,7 +43,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
 
   <!-- BLOK ŞEMA -->
   <div style="height: 516px; flex-shrink: 0; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 14px 24px; display: flex; flex-direction: column; gap: 4px;">
-    <svg width="1420" height="458" viewBox="0 0 1420 458" role="img" aria-label="Sistem blok şeması: Komfort-CAN geçiş kablosundan SN65HVD230 transceiver'a, oradan ESP32-S3'e, iki adet 74AHCT125 seviye kaydırıcıya ve yedi LED zonuna; zonlar rotaya göre üç gruba ayrılır — Z1 ve Z2 kapı körüğü, Z3 ve Z4 konsol, Z5, Z6 ve Z7 eşik trimi boyunca arkaya. Ayrıca BLE ile iOS uygulaması ve üç kollu güç zinciri. İkinci faz olarak Antriebs-CAN 500 kbps ayrı bir karta, Kontrolcü B'ye (GIGA R1) bağlanır; GIGA'nın dahili FDCAN'i ve kart üstü transceiver'ı kullanılır, iki kart birbirine UART ile konuşur. Üçüncü faz olarak SIM808 GSM/GPRS/GPS modülü UART ile ESP32'ye bağlanır ve kendi 5 V / en az 2 A güç kolundan, girişinde en az 1000 mikrofarad bulk kondansatörle beslenir">
+    <svg width="1420" height="458" viewBox="0 0 1420 458" role="img" aria-label="Sistem blok şeması: Komfort-CAN geçiş kablosundan SN65HVD230 transceiver'a, oradan ESP32-S3'e, iki adet 74AHCT125 seviye kaydırıcıya ve yedi LED zonuna; zonlar rotaya göre üç gruba ayrılır — Z1 ve Z2 kapı körüğü, Z3 ve Z4 konsol, Z5, Z6 ve Z7 eşik trimi boyunca arkaya. Ayrıca BLE ile iOS uygulaması ve üç kollu güç zinciri. İkinci faz olarak Antriebs-CAN 500 kbps ayrı bir karta, Kontrolcü B'ye (GIGA R1) bağlanır; GIGA'nın dahili FDCAN'i harici bir CAN transceiver üzerinden kullanılır, iki kart birbirine UART ile konuşur. Üçüncü faz olarak SIM808 GSM/GPRS/GPS modülü UART ile ESP32'ye bağlanır ve kendi 5 V / en az 2 A güç kolundan, girişinde en az 1000 mikrofarad bulk kondansatörle beslenir">
       <defs>
         <marker id="arrMimari" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0 0 L10 5 L0 10 Z" fill="#93A2B3"></path>
@@ -119,15 +119,15 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <path d="M176 247 L206 247" fill="none" stroke="#E5533D" stroke-width="1.6"></path>
 
       <rect x="208" y="216" width="176" height="56" rx="9" fill="#1B2430" stroke="#E5533D" stroke-width="1.3" stroke-dasharray="6 4"></rect>
-      <text x="222" y="236" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#E8EEF4">FDCAN transceiver</text>
-      <text x="222" y="252" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#93A2B3">GIGA R1 kartı üstünde</text>
+      <text x="222" y="236" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#E8EEF4">TJA1042</text>
+      <text x="222" y="252" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#93A2B3">harici · GIGA'da transceiver yok</text>
       <text x="222" y="266" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#FF5A5A">TX BAĞLI DEĞİL</text>
 
       <path d="M384 244 L410 244" fill="none" stroke="#E5533D" stroke-width="1.6" marker-end="url(#arrMimariAntriebs)"></path>
 
       <rect x="412" y="216" width="140" height="56" rx="9" fill="#1B2430" stroke="#E5533D" stroke-width="1.3" stroke-dasharray="6 4"></rect>
       <text x="426" y="236" font-family="Space Grotesk, sans-serif" font-size="13" font-weight="600" fill="#E8EEF4">KONTROLCÜ B</text>
-      <text x="426" y="252" font-family="JetBrains Mono, monospace" font-size="10" fill="#93A2B3">GIGA R1 · LISTEN-ONLY</text>
+      <text x="426" y="252" font-family="JetBrains Mono, monospace" font-size="10" fill="#93A2B3">GIGA · LISTEN-ONLY</text>
       <text x="426" y="266" font-family="JetBrains Mono, monospace" font-size="9.5" fill="#FFB020">YALNIZCA Kl.15</text>
 
       <path d="M552 244 L574 244" fill="none" stroke="#E5533D" stroke-width="1.6" marker-end="url(#arrMimariAntriebs)"></path>
@@ -135,7 +135,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <!-- NODE 3 -->
       <rect x="580" y="86" width="300" height="186" rx="12" fill="rgba(76,194,255,0.06)" stroke="#4CC2FF" stroke-width="1.5"></rect>
       <text x="596" y="110" font-family="Space Grotesk, sans-serif" font-size="15" font-weight="700" fill="#E8EEF4">Arduino Nano ESP32 (ESP32-S3)</text>
-      <text x="596" y="128" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#93A2B3">u-blox NORA-W106 · çekirdek 0: BLE · çekirdek 1: CAN + LED</text>
+      <text x="596" y="128" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#93A2B3">NORA-W106 · çekirdek 0 BLE · çekirdek 1 CAN + LED</text>
       <rect x="596" y="138" width="268" height="28" rx="6" fill="#1B2430" stroke="#F4A261" stroke-width="1"></rect>
       <text x="608" y="157" font-family="JetBrains Mono, monospace" font-size="11" fill="#E8EEF4">TWAI — Komfort CAN, 100 kbps</text>
       <rect x="596" y="172" width="268" height="28" rx="6" fill="#1B2430" stroke="#4CC2FF" stroke-width="1"></rect>
@@ -205,7 +205,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <path d="M584 346 L620 346" fill="none" stroke="#FF6A4D" stroke-width="2" marker-end="url(#arrMimariPwr)"></path>
       <rect x="626" y="316" width="220" height="60" rx="9" fill="rgba(76,194,255,0.06)" stroke="#4CC2FF" stroke-width="1.2"></rect>
       <text x="640" y="342" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#E8EEF4">ESP32 VIN</text>
-      <text x="640" y="361" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">Nano VIN 21 V'a kadar · 3,3 V → transceiver</text>
+      <text x="640" y="361" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">21 V'a kadar · 3,3 V transceiver'a</text>
 
       <!-- GÜÇ KOLU 2: ŞERİT -->
       <rect x="0" y="396" width="220" height="60" rx="9" fill="#1B2430" stroke="#FF6A4D" stroke-width="1.2"></rect>
@@ -221,7 +221,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <path d="M402 426 L438 426" fill="none" stroke="#FF6A4D" stroke-width="2" marker-end="url(#arrMimariPwr)"></path>
       <rect x="444" y="396" width="140" height="60" rx="9" fill="#1B2430" stroke="#2A3746" stroke-width="1.2"></rect>
       <text x="458" y="422" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#E8EEF4">MOSFET</text>
-      <text x="458" y="441" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">şerit 12 V'unu tamamen keser</text>
+      <text x="458" y="441" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">şeridi tamamen keser</text>
       <path d="M584 426 L620 426" fill="none" stroke="#FF6A4D" stroke-width="2" marker-end="url(#arrMimariPwr)"></path>
       <rect x="626" y="396" width="220" height="60" rx="9" fill="#1B2430" stroke="#2A3746" stroke-width="1.2"></rect>
       <text x="640" y="422" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#E8EEF4">LED şeritleri +12 V</text>
@@ -248,15 +248,15 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <text x="896" y="420" font-family="JetBrains Mono, monospace" font-size="12" fill="#A98C6B">GND</text>
       <text x="896" y="440" font-family="IBM Plex Sans, sans-serif" font-size="12.5" fill="#E8EEF4">Fabrika şase saplaması — transceiver, ESP32, şerit ve SIM808 ortak şasede</text>
     </svg>
-    <div style="font-size: 12px; color: #93A2B3;">Sinyal soldan sağa tek yönlüdür: araçtan LED'e. Geri yönde tek bağlantı BLE'dir; araca hiçbir çerçeve yazılmaz. İki CAN kanalı ayrı kartta: Komfort, Kontrolcü A'nın dahili TWAI'sinde; Antriebs 2. fazda Kontrolcü B'nin (GIGA R1) dahili FDCAN'inde — ikisi de Listen-Only. SIM808 3. fazdır ve kendi 5 V / ≥2 A kolundan beslenir. Z1/Z2 körükten, Z3/Z4 konsoldan, Z5/Z6/Z7 eşik trimiyle arkaya.</div>
+    <div style="font-size: 12px; color: #93A2B3;">Sinyal soldan sağa tek yönlüdür: araçtan LED'e. Geri yönde tek bağlantı BLE'dir; araca hiçbir çerçeve yazılmaz. İki CAN kanalı ayrı kartta: Komfort, Kontrolcü A'nın dahili TWAI'sinde; Antriebs 2. fazda Kontrolcü B'nin (GIGA R1) dahili FDCAN'inde, harici transceiver ile — ikisi de Listen-Only. SIM808 3. fazdır ve kendi 5 V / ≥2 A kolundan beslenir. Z1/Z2 körükten, Z3/Z4 konsoldan, Z5/Z6/Z7 eşik trimiyle arkaya.</div>
   </div>
 
   <!-- ALT KARTLAR -->
-  <div style="height: 248px; flex-shrink: 0; display: flex; gap: 20px;">
+  <div style="height: 276px; flex-shrink: 0; display: flex; gap: 20px;">
 
     <div style="flex: 1; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; gap: 7px;">
       <h2 style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93A2B3;">NEDEN BU PARÇALAR?</h2>
-      <div style="font-size: 13px; line-height: 1.45; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #4CC2FF;">SN65HVD230</span> — native 3,3 V, komfort hattı için. 2. fazda harici CAN modülü yok: Kontrolcü B'nin (GIGA R1) dahili FDCAN'i ve kart üstü transceiver'ı kullanılır, ucuz modüllerin TJA1050 tuzağı ortadan kalktı.</div>
+      <div style="font-size: 13px; line-height: 1.45; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #4CC2FF;">SN65HVD230</span> — native 3,3 V, komfort hattı için. 2. fazda GIGA R1'in dahili FDCAN'i kullanılır; kartta transceiver yok, TJA1042T/3 ayrıca alınır (VIO ucu 3,3 V mantık verir). 5 V mantıklı TJA1050 modülü alınmaz.</div>
       <div style="font-size: 13px; line-height: 1.45; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #4CC2FF;">74AHCT125</span> — 3,3 V veri, 12 V şerit IC eşiğinin (≈ 0,7 × VDD) sınırındadır; tampon şart. Paket başına 4 kanal → 7 hat için 2 paket.</div>
       <div style="font-size: 13px; line-height: 1.45; color: #E8EEF4;"><span style="font-family: 'JetBrains Mono', monospace; color: #4CC2FF;">RMT</span> — LED zamanlaması donanımdan gelir; BLE kesmeleri WS281x sinyalini bozmaz, Nano 33 BLE + FastLED sorunu bu kartta yok.</div>
     </div>

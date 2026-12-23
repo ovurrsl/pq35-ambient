@@ -39,22 +39,26 @@ button{font-family:inherit;}
         <h1 style="font-size: 26px; line-height: 1.1; font-weight: 700; color: #E8EEF4;">Konum</h1>
         <div class="mono" style="font-size: 11px; letter-spacing: 0.1em; color: #6E7C8C;">SIM808 GPS</div>
       </div>
+      <span style="flex: 1;"></span>
       <span style="display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 4px 10px; white-space: nowrap; flex-shrink: 0;"><span style="width: 7px; height: 7px; border-radius: 999px; background: #B08CFF;"></span>3. faz</span>
+      <a href="#iletisim" aria-label="İletişim: ara ve mesaj" style="display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 999px; background: rgba(232,238,244,0.08); border: 1px solid rgba(232,238,244,0.12); text-decoration: none; flex-shrink: 0;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8EEF4" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.2 3.5h3l1.6 4-2 1.5a12 12 0 0 0 6.2 6.2l1.5-2 4 1.6v3a1.8 1.8 0 0 1-2 1.8A16.5 16.5 0 0 1 4.4 5.5a1.8 1.8 0 0 1 1.8-2z"></path></svg>
+      </a>
     </div>
 
     <!-- SEGMENT KONTROLÜ -->
     <div style="display: flex; gap: 3px; background: rgba(15,22,32,0.55); border: 1px solid rgba(232,238,244,0.10); border-radius: 999px; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); padding: 3px; box-sizing: border-box;">
       <label for="konum-seg-canli" style="position: relative; flex: 1; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 999px; cursor: pointer; box-sizing: border-box;">
         <input type="radio" class="vh" name="konum-seg" id="konum-seg-canli">
-        <span style="font-size: 14px; font-weight: 500; color: #93A2B3;">Canlı veri</span>
+        <span style="font-size: 14px; font-weight: 500; color: #93A2B3;">Canlı</span>
+      </label>
+      <label for="konum-seg-surus" style="position: relative; flex: 1; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 999px; cursor: pointer; box-sizing: border-box;">
+        <input type="radio" class="vh" name="konum-seg" id="konum-seg-surus">
+        <span style="font-size: 14px; font-weight: 500; color: #93A2B3;">Sürüşler</span>
       </label>
       <label for="konum-seg-konum" style="position: relative; flex: 1; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 999px; background: rgba(232,238,244,0.14); border: 1px solid rgba(232,238,244,0.18); cursor: pointer; box-sizing: border-box;">
         <input type="radio" class="vh" name="konum-seg" id="konum-seg-konum" checked>
         <span style="font-size: 14px; font-weight: 600; color: #E8EEF4;">Konum</span>
-      </label>
-      <label for="konum-seg-iletisim" style="position: relative; flex: 1; display: flex; align-items: center; justify-content: center; height: 40px; border-radius: 999px; cursor: pointer; box-sizing: border-box;">
-        <input type="radio" class="vh" name="konum-seg" id="konum-seg-iletisim">
-        <span style="font-size: 14px; font-weight: 500; color: #93A2B3;">İletişim</span>
       </label>
     </div>
 

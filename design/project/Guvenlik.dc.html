@@ -46,7 +46,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
 
   <!-- ÜÇ GÜVEN SINIRI — ŞEMA -->
   <div style="height: 600px; flex-shrink: 0; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 14px 24px; display: flex; flex-direction: column; gap: 8px; overflow: hidden;">
-    <svg width="1420" height="546" viewBox="0 0 1420 546" role="img" aria-label="Üç güven sınırı yan yana. Birinci sınır telefon ile araç arasında BLE üzerinden: bonding, IRK ile adres çözümleme, directed advertising, nonce ve HMAC-SHA256 ile challenge-response, bağlantı başına oturum anahtarı ve komut tekrar sayacı; ayrıca aynı anda birden çok telefon, her biri ayrı bonding kaydı ve ayrı yetki seviyesiyle. İkinci sınır araçtan buluta GPRS üzerinden: payload AES-GCM ile şifrelenip imzalanır, Edge Function device token ile birlikte doğrular, service role anahtarı yalnızca fonksiyonun içindedir. Üçüncü sınır kullanıcıdan buluta HTTPS üzerinden: Supabase Auth, TOTP MFA, Face ID ile Keychain'den token açma, RLS varsayılan reddet.">
+    <svg width="1420" height="546" viewBox="0 0 1420 546" role="img" aria-label="Üç güven sınırı yan yana. Birinci sınır telefon ile araç arasında BLE üzerinden: bonding, IRK ile adres çözümleme, directed advertising, nonce ve HMAC-SHA256 ile challenge-response, bağlantı başına oturum anahtarı ve komut tekrar sayacı; ayrıca aynı anda birden çok telefon, her biri ayrı bonding kaydı ve ayrı yetki seviyesiyle. İkinci sınır araçtan buluta GPRS üzerinden: payload AES-GCM ile şifrelenip imzalanır, Edge Function device token ile birlikte doğrular, service role anahtarı yalnızca fonksiyonun içindedir. Üçüncü sınır kullanıcıdan buluta HTTPS üzerinden: Sign in with Apple ile Supabase Auth, TOTP MFA, Face ID ile Keychain'den token açma, RLS varsayılan reddet.">
       <defs>
         <marker id="arrBleGuv" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
           <path d="M0 0 L10 5 L0 10 Z" fill="#B08CFF"></path>
@@ -121,7 +121,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <rect x="483" y="22" width="454" height="516" rx="14" fill="rgba(255,159,69,0.05)" stroke="#FF9F45" stroke-width="1.3" stroke-dasharray="8 6"></rect>
       <text x="503" y="14" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="0.12em" fill="#FF9F45">GÜVEN SINIRI 2</text>
       <text x="503" y="46" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700" fill="#E8EEF4">Araç → Bulut</text>
-      <text x="503" y="64" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">taşıma: 2G / GPRS · tek yön, araç yalnızca yazar</text>
+      <text x="503" y="64" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">taşıma: 2G / GPRS · oturumu her zaman araç başlatır</text>
 
       <rect x="503" y="76" width="414" height="54" rx="10" fill="rgba(255,159,69,0.10)" stroke="#FF9F45" stroke-width="1.3"></rect>
       <text x="519" y="99" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#E8EEF4">ESP32-S3 + SIM808 · araç</text>
@@ -155,7 +155,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <circle cx="575" cy="296" r="9" fill="rgba(63,217,138,0.16)" stroke="#3FD98A" stroke-width="1"></circle>
       <text x="575" y="300" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#3FD98A">4</text>
       <text x="593" y="293" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#E8EEF4">service role yalnızca fonksiyonun içinde</text>
-      <text x="593" y="308" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#93A2B3">ne cihazda ne tarayıcıda bulunur</text>
+      <text x="593" y="308" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#93A2B3">ne araçta ne telefonda bulunur</text>
 
       <path d="M529 342 L555 342" stroke="#FF9F45" stroke-width="1.2"></path>
       <rect x="555" y="322" width="362" height="40" rx="9" fill="#1B2430" stroke="#2A3746" stroke-width="1"></rect>
@@ -173,13 +173,13 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <text x="517" y="476" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">Hat düz HTTP'ye düşse bile paket okunamaz ve taklit edilemez.</text>
       <text x="517" y="491" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">SIM808'in TLS yığını kararsızdır; taşımaya güvenilmez.</text>
       <text x="517" y="506" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">Koruma bu yüzden payload'dadır — tersi değil.</text>
-      <text x="517" y="521" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#93A2B3">Araç yalnızca yazar; buluttan komut almaz.</text>
+      <text x="517" y="521" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#93A2B3">Uzaktan komut ayrı yoldan gelir: SMS, MQTT ya da yoklama.</text>
 
       <!-- ================= SINIR 3 — KULLANICI → BULUT (HTTPS) ================= -->
       <rect x="966" y="22" width="454" height="516" rx="14" fill="rgba(76,194,255,0.05)" stroke="#4CC2FF" stroke-width="1.3" stroke-dasharray="8 6"></rect>
       <text x="986" y="14" font-family="JetBrains Mono, monospace" font-size="11" letter-spacing="0.12em" fill="#4CC2FF">GÜVEN SINIRI 3</text>
       <text x="986" y="46" font-family="Space Grotesk, sans-serif" font-size="16" font-weight="700" fill="#E8EEF4">Kullanıcı → Bulut</text>
-      <text x="986" y="64" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">taşıma: HTTPS · uygulama ve panel aynı kapıdan</text>
+      <text x="986" y="64" font-family="IBM Plex Sans, sans-serif" font-size="12" fill="#93A2B3">taşıma: HTTPS · iPhone ve iPad aynı kapıdan</text>
 
       <rect x="986" y="76" width="414" height="54" rx="10" fill="rgba(76,194,255,0.10)" stroke="#4CC2FF" stroke-width="1.3"></rect>
       <text x="1002" y="99" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#E8EEF4">Kullanıcı · iOS uygulaması (iPhone ve iPad)</text>
@@ -191,15 +191,15 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <rect x="1038" y="138" width="362" height="40" rx="9" fill="#1B2430" stroke="#2A3746" stroke-width="1"></rect>
       <circle cx="1058" cy="158" r="9" fill="rgba(76,194,255,0.16)" stroke="#4CC2FF" stroke-width="1"></circle>
       <text x="1058" y="162" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#4CC2FF">1</text>
-      <text x="1076" y="155" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#E8EEF4">Supabase Auth — e-posta + şifre</text>
-      <text x="1076" y="170" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#93A2B3">hesap bulutta, cihazda değil</text>
+      <text x="1076" y="155" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#E8EEF4">Supabase Auth — Apple ile giriş</text>
+      <text x="1076" y="170" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#93A2B3">şifre yok; kimlik jetonunu sunucu doğrular</text>
 
       <path d="M1012 204 L1038 204" stroke="#4CC2FF" stroke-width="1.2"></path>
       <rect x="1038" y="184" width="362" height="40" rx="9" fill="#1B2430" stroke="#2A3746" stroke-width="1"></rect>
       <circle cx="1058" cy="204" r="9" fill="rgba(76,194,255,0.16)" stroke="#4CC2FF" stroke-width="1"></circle>
       <text x="1058" y="208" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10" font-weight="700" fill="#4CC2FF">2</text>
       <text x="1076" y="201" font-family="IBM Plex Sans, sans-serif" font-size="12.5" font-weight="600" fill="#E8EEF4">TOTP MFA — ikinci faktör</text>
-      <text x="1076" y="216" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#93A2B3">şifre tek başına yeterli değildir</text>
+      <text x="1076" y="216" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#93A2B3">Apple girişinin üstüne ikinci adım</text>
 
       <path d="M1012 250 L1038 250" stroke="#4CC2FF" stroke-width="1.2"></path>
       <rect x="1038" y="230" width="362" height="40" rx="9" fill="rgba(176,140,255,0.08)" stroke="#B08CFF" stroke-width="1"></rect>
@@ -224,14 +224,14 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
 
       <rect x="986" y="378" width="414" height="52" rx="10" fill="rgba(76,194,255,0.10)" stroke="#4CC2FF" stroke-width="1.3"></rect>
       <text x="1002" y="400" font-family="Space Grotesk, sans-serif" font-size="14" font-weight="600" fill="#E8EEF4">Supabase · yalnızca kendi satırları</text>
-      <text x="1002" y="419" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#93A2B3">panel admin rolüyle gelir ama aynı politikaların içinden okur</text>
+      <text x="1002" y="419" font-family="IBM Plex Sans, sans-serif" font-size="11.5" fill="#93A2B3">iPhone ve iPad aynı politikaların içinden okur</text>
 
       <rect x="986" y="442" width="414" height="84" rx="10" fill="rgba(76,194,255,0.07)" stroke="#4CC2FF" stroke-width="1.1"></rect>
       <text x="1000" y="459" font-family="JetBrains Mono, monospace" font-size="10" letter-spacing="0.1em" fill="#4CC2FF">SINIR NOTU</text>
-      <text x="1000" y="476" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">Panelin ayrıcalıklı yan yolu yok: iki istemci aynı kapıdan girer.</text>
+      <text x="1000" y="476" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">Ayrıcalıklı yan yol yok: iki cihaz da aynı kapıdan girer.</text>
       <text x="1000" y="491" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">Sunucuya karşı kimlik JWT'dir; Face ID yalnızca yerel kilidi açar.</text>
       <text x="1000" y="506" font-family="IBM Plex Sans, sans-serif" font-size="11" fill="#E8EEF4">Politika yazılmamış bir tablo hiç kimseye açılmaz.</text>
-      <text x="1000" y="521" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#93A2B3">Admin rolü RLS'i atlamaz; yalnızca kapsamı genişletir.</text>
+      <text x="1000" y="521" font-family="IBM Plex Sans, sans-serif" font-size="10.5" fill="#93A2B3">Sahip ve misafir ayrımı da politikanın içindedir.</text>
     </svg>
 
     <div style="font-size: 12.5px; line-height: 1.4; color: #93A2B3;">Üç sınır ayrı anahtarlarla çalışır: BLE'nin bonding anahtarı buluta erişim vermez, cihazın device token'ı kullanıcı hesabını açmaz, kullanıcının JWT'si cihazın yerine paket yazamaz.</div>
@@ -267,7 +267,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
         </div>
       </div>
 
-      <div style="font-size: 12px; line-height: 1.4; color: #93A2B3;">Yüz kaydı değişirse <span style="font-family: 'JetBrains Mono', monospace;">biometryCurrentSet</span> anahtarı geçersiz kılar; kullanıcı şifre ve TOTP ile yeniden girer.</div>
+      <div style="font-size: 12px; line-height: 1.4; color: #93A2B3;">Yüz kaydı değişirse <span style="font-family: 'JetBrains Mono', monospace;">biometryCurrentSet</span> anahtarı geçersiz kılar; kullanıcı Apple ve TOTP ile yeniden girer.</div>
     </div>
 
     <!-- KURAL — SERVICE ROLE -->
@@ -312,7 +312,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       </div>
       <div style="display: flex; align-items: flex-start; gap: 7px;">
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #FF5A5A; flex-shrink: 0; line-height: 1.5;">02</span>
-        <span style="font-size: 12px; line-height: 1.4; color: #E8EEF4;">Panelde maskeleme — koordinat ve IP kapalı gelir.</span>
+        <span style="font-size: 12px; line-height: 1.4; color: #E8EEF4;">Ekranda maskeleme — koordinat ve IP kapalı gelir.</span>
       </div>
       <div style="display: flex; align-items: flex-start; gap: 7px;">
         <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #FF5A5A; flex-shrink: 0; line-height: 1.5;">03</span>

@@ -26,7 +26,7 @@ Bunun yerine **Yol A** benimsendi:
 | Komfort-CAN'in rolü | **yalnızca tetikleyici** — kapı, kilit, far/gece, sinyal, hız `0x351`, RPM `0x353` |
 | Antriebs-CAN'in rolü | **canlı veri** — devir ve gaz pedalı `0x280`; 2. fazda eklenir |
 | GSM/GPS | **SIM808** — uzaktan konum, SMS, arama; 3. fazda eklenir |
-| Bulut | **Supabase** (Postgres + Auth + Edge Functions) · **Vercel** admin paneli |
+| Bulut | **Supabase** (Postgres + Auth + Edge Functions) — web paneli yok, iPad ekranı onun yerine geçti |
 | Renk ve parlaklık | iOS uygulamasından |
 | MIB2 senkronu | **"Yol B"** — opsiyonel deney, kanıtlanmamış (aşağıda) |
 
@@ -55,7 +55,7 @@ iki kanal:
 | Kanal | Hat | Kontrolcü | Faz |
 |---|---|---|---|
 | 1 | Komfort-CAN 100 kbps | ESP32-S3 dahili TWAI + SN65HVD230 | v1 |
-| 2 | Antriebs-CAN 500 kbps | MCP2515 (SPI) + TJA1042 | 2. faz |
+| 2 | Antriebs-CAN 500 kbps | Arduino GIGA R1'in dahili FDCAN'i + harici TJA1042T/3 | 2. faz |
 
 Antriebs motor kontrolüne en yakın hat olduğu için en sona bırakılır; komfort hattı ve
 LED'ler stabil çalıştıktan sonra devreye alınır. Her iki kanal da Listen-Only, iki hattın da
@@ -64,7 +64,8 @@ TX'i bağlanmaz.
 ## Donanım
 
 Arduino Nano ESP32 (ESP32-S3) · SN65HVD230 CAN transceiver (Listen-Only, TX bağlanmaz) ·
-MCP2515 + **TJA1042** modülü (3,3 V versiyonu — TJA1050'li olan alınmaz) ·
+Arduino GIGA R1 WiFi (Kontrolcü B: Antriebs, hava süspansiyon, Varex, sürüş kaydı) ·
+**TJA1042T/3** transceiver (GIGA'da transceiver yok; 3,3 V mantıklı sürüm, TJA1050 alınmaz) ·
 2 × 74AHCT125 seviye kaydırıcı (7 veri hattı için 8 kanal) · 12 V adreslenebilir şerit
 (~1,25 A/m, kendi sigortası — metraj ölçülünce boyutlandırılır) · buck + TVS ·
 güç kesme MOSFET'i.
@@ -79,7 +80,9 @@ SIM808 uzaktan konum takibi, SMS ve arama sağlar. Komfort hattı, LED'ler ve An
 
 Bilinmesi gereken dört şey:
 
-- **SIM808 2G-only.** Satın alma öncesi operatörden 2G kapanış takvimi teyit edilecek.
+- **SIM808 2G-only.** 2G için sözleşmelerdeki son tarih 30 Nisan 2029; operatör erken
+  kapatabilir, teyit edilecek. Modül firmware'de tek katmanın ardında durur, sonra LTE Cat-1
+  ile değişir.
 - **Kendi güç hattı şart.** İletimde 2 A'e varan anlık akım çeker; kendi 5 V / ≥2 A hattı ve
   ≥1000 µF bulk kondansatör olmadan modül şebekeye girerken tüm sistem resetlenir.
 - **iPhone bu hattın ahizesi olamaz.** Ses araç içindeki mikrofon ve hoparlörden yürür;
@@ -102,7 +105,7 @@ soyut bir BAP index'i gönderiyor, gerçek RGB BCM'nin adaptasyon tablosunda ve 
 hattında — üstelik bu mimari yalnızca MQB'de doğrulanmış.
 
 Bu yüzden "olmaz" demek yerine, araçta kesin cevabı verecek bir **keşif protokolü** tanımlandı
-(kanvasta pano 11). Yedek al → adaptasyon kanalı var mı bak → Listen-Only logger kur → menüyü
+(kanvasta pano 12). Yedek al → adaptasyon kanalı var mı bak → Listen-Only logger kur → menüyü
 aç → renk değiştirirken logla → tekrarlanabilirlik testi → `index → RGB` tablosunu çıkar.
 
 **Eşik:** menü gerçekten görünürse **ve** tekrarlanabilir bir frame yakalanırsa Yol B
@@ -112,7 +115,7 @@ uygulanabilir. İkisi birden yoksa Yol A'da kalınır — bu beklenen sonuçtur 
 ## Uygulama (`mobile/`)
 
 Expo SDK 57 · React Native · Expo Router · TypeScript strict. Veri tabanı ve kimlik
-**Supabase**, ağır işler **Vercel** Edge Functions, tasarım dili **iOS 26 Liquid Glass**.
+**Supabase**, sunucu işi Supabase Edge Functions, tasarım dili **iOS 26 Liquid Glass**.
 
 > Klasör neden `ios/` değil: `expo prebuild` projenin içinde kendi `ios/` yerel klasörünü
 > üretir; kökü `ios/` yapmak `ios/ios/` demek olurdu.
@@ -152,9 +155,12 @@ yazılır. Splice öncesi kontrol listesi ve diğer sert kurallar `CLAUDE.md` §
 | `docs/` | Kaynak dökümler ve araştırma raporları |
 | `design/` | Design kanvasının artboard kaynakları (`.dc.html` + `canvas.json`) |
 | `mobile/` | iOS uygulaması — Expo (React Native) + Expo Router + TypeScript |
+| `supabase/` | Şema, RLS migration'ları ve Edge Function |
+| `firmware/` | Listen-Only CAN logger — ESP32-S3 |
+| `firmware-uno-r4/` | Aynı logger'ın Arduino UNO R4 ikizi |
+| `tools/` | Masaüstü araçları: log analizi, rota ağacı ve pano denetimi |
 
-`firmware/` (PlatformIO), `api/` (Vercel Edge Functions) ve `supabase/` (şema + RLS
-migration'ları) klasörleri gerçek kod yazılırken açılacak.
+LED, BLE, hava süspansiyon, Varex ve SIM808 yazılımı **henüz yok**: önce araçtan log alınır.
 
 ## Dokümanlar
 
@@ -169,10 +175,9 @@ alt kümesi olduğu için eklenmedi.
 
 ## Tasarım kanvası
 
-**31 panoluk görsel plan** — sistem mimarisi, bölge haritası, kablolama ve pinout, davranış
-makinesi, 7 fazlı yol haritası, malzeme ve risk kaydı, DIY VAG kodlama, Yol B keşif
-protokolü, **16 iOS uygulama ekranı** (8 kontrol + 8 kimlik/güvenlik/ayarlar), Vercel admin
-paneli ve güvenlik mimarisi:
+**53 panoluk görsel plan** — sistem mimarisi, bölge haritası, kablolama ve pinout, davranış
+makinesi, yol haritası, malzeme ve risk kaydı, DIY VAG kodlama, Yol B keşif protokolü,
+egzoz ve hava süspansiyon, güvenlik mimarisi, 27 iPhone ve 3 iPad ekranı:
 
 **https://claude.ai/artifact/A9dAecdM4bQbLmXE1Bzchk**
 

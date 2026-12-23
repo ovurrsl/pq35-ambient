@@ -1,7 +1,7 @@
 # PQ35-AMBIENT — Claude Code için proje bağlamı
 
 **Araç:** 2016 VW Scirocco · PQ35 platformu · fabrika çıkışlı MIB2 · 3 kapılı
-**Hedef:** CAN tetiklemeli ambiyans aydınlatma (7 bölge) + canlı araç verisi + GSM/GPS uzaktan takip + iOS BLE uygulaması + Supabase/Vercel admin paneli + DIY VAG kodlama aracı
+**Hedef:** CAN tetiklemeli ambiyans aydınlatma (7 bölge) + canlı araç verisi + GSM/GPS uzaktan takip + iOS BLE uygulaması + Supabase bulutu (web paneli yok, iPad ekranı onun yerine geçti) + DIY VAG kodlama aracı
 **Durum:** Planlama / tasarım. **Araçta henüz hiçbir fiziksel işlem yapılmadı.**
 **Dil:** Bu depoda tüm doküman, yorum ve arayüz metni **Türkçe**. Teknik terimler (CAN, Listen-Only, BLE, PWM, TWAI, UDS) İngilizce kalabilir.
 
@@ -42,7 +42,7 @@ frame'i yakalanırsa. İkisi birden yoksa Yol A'da kal.
 
 | # | Kural | Neden |
 |---|---|---|
-| 1 | CAN erişimi **Listen-Only** — **her iki kanalda da**. Dahili TWAI'de `TWAI_MODE_LISTEN_ONLY`, MCP2515'te listen-only modu; **iki hattın da TX'i fiziksel olarak bağlanmaz**. | Normal modda kontrolcü ACK basmaya çalışır, okuyamayınca hata sayaçları şişer ve bus bozulur. |
+| 1 | CAN erişimi **Listen-Only** — **her iki kanalda da**. Dahili TWAI'de `TWAI_MODE_LISTEN_ONLY`, GIGA'nın FDCAN'inde listen-only modu; **iki hattın da TX'i fiziksel olarak bağlanmaz**. | Normal modda kontrolcü ACK basmaya çalışır, okuyamayınca hata sayaçları şişer ve bus bozulur. |
 | 2 | Araç kablosu **kesilmez**. J533 gateway'e **passthrough (soket-sokete) ara kablo** ile girilir. | Ara kablo çıkarılınca araç fabrika hâline döner, iz kalmaz. |
 | 3 | CAN modülündeki **120 Ω sonlandırma sökülür**. | Araç hattı zaten iki uçtan sonlandırılmış; üçüncü direnç bus'ı bozar. |
 | 4 | Araç tarafı bağlantılarda **crimp + ısı büzüşmeli**, lehim yok. | Titreşimde lehim çatlar. |
@@ -84,7 +84,7 @@ kanalla** karşılanır. İkinci kanal LED için değil, **canlı veri ekranı**
 | Kanal | Hat | Kontrolcü | Transceiver | Faz |
 |---|---|---|---|---|
 | 1 | Komfort-CAN 100 kbps | ESP32-S3 dahili TWAI | SN65HVD230 | v1 |
-| 2 | Antriebs-CAN 500 kbps | **GIGA R1 dahili FDCAN** | kart üstü | 2. faz |
+| 2 | Antriebs-CAN 500 kbps | **GIGA R1 dahili FDCAN** | **harici TJA1042T/3** — GIGA'da transceiver yok | 2. faz |
 
 **Sıralama kararı:** Antriebs motor kontrolüne en yakın hattır, bu yüzden **en sona
 bırakılır**. Komfort hattı ve LED'ler stabil çalıştıktan sonra devreye alınır.
@@ -160,17 +160,17 @@ hat mı M2M/IoT hattı mı operatöre sorulur (yeni BTK M2M düzenlemeleri var) 
 Araç (ESP32 + SIM808)  ──GPRS, AES-GCM payload──▶  Supabase Edge Function  ──▶  Postgres (RLS)
                                                             ▲                        │
 iPhone (Face ID → Keychain → JWT) ──HTTPS──────────────────┘                        │
-Vercel admin paneli (aynı Auth, aynı RLS) ──HTTPS───────────────────────────────────┘
+iPad (aynı uygulama, aynı Auth, aynı RLS) ──HTTPS───────────────────────────────────┘
 ```
 
 **Face ID kimlik doğrulama DEĞİLDİR.** Face ID cihazda yereldir; sunucuya karşı kimlik
 **Supabase JWT**'dir. Refresh token iOS **Keychain**'de `biometryCurrentSet` korumasıyla
 saklanır, Face ID onu açar.
 
-- Supabase Auth: e-posta + şifre + **TOTP MFA**
+- Supabase Auth: **Apple ile giriş** + **TOTP MFA**. E-posta ve şifre yok — araç sahibinin kararı
 - **Her tabloda RLS açık ve varsayılan reddet**, politikalar `auth.uid()` üzerinden
-- Konum geçmişi hassas veri: saklama süresi sınırlı, panelde maskeleme, dışa aktarım loglanır
-- Vercel paneli aynı Auth'u ve aynı RLS politikalarını kullanır; admin ayrı `role` claim'i
+- Konum geçmişi hassas veri: saklama süresi sınırlı, ekranda maskeleme, dışa aktarım loglanır
+- Web paneli yok: iPad'deki geniş ekran aynı uygulama, aynı Auth ve aynı RLS politikalarıyla çalışır
 
 ### SIM808'in kendi Bluetooth'u KULLANILMAZ
 
@@ -237,8 +237,9 @@ Nano ESP32 (S3)                       GIGA R1 WiFi  (76 GPIO, 14 analog)
 2. **Her kart güçlü olduğu işi yapıyor.** ESP32'nin RMT'si 7 LED kanalını zahmetsiz sürer ve
    NimBLE güvenlik modelimizi (bonding, IRK, directed advertising) olduğu gibi taşır. GIGA'nın
    76 pini ve 14 analog girişi hava süspansiyonunu rahatça kaldırır.
-3. **MCP2515 tamamen çıkıyor.** GIGA'nın kendi FDCAN'i Antriebs hattını alır. Bir kart, bir
-   transceiver ve bir tuzak (TJA1050) eksildi.
+3. **MCP2515 tamamen çıkıyor.** GIGA'nın kendi FDCAN'i Antriebs hattını alır; SPI kartı ve
+   TJA1050 tuzağı eksildi. **Transceiver yine gerekir:** GIGA'nın veri sayfası "an external
+   transceiver is required" der, bu yüzden ayrı bir TJA1042T/3 (3,3 V mantık) alınır.
 
 **Güç ayrımı buradan geliyor:** ESP32 **Kl.30**'da kalır ve derin uykuya iner (uzaktan erişim
 ve welcome için gerekli). GIGA yalnızca **Kl.15** ile beslenir — süspansiyon, egzoz ve sürüş
@@ -454,7 +455,7 @@ app/(tabs)/bolgeler/{_layout,index,[id]}.tsx
 app/(tabs)/arac/{_layout,index,konum,surusler,surus/[id],performans,iletisim,egzoz}.tsx
 app/(tabs)/arac/hava/{index,hafiza,denge}.tsx      ← kendi _layout'u yok, Araç Stack'inde
 app/(tabs)/ayarlar/{_layout,index,guvenlik,cihazlar}.tsx
-app/(tabs)/{olaylar,sahneler}.tsx                  ← alt ekranı yok, düz dosya
+app/(tabs)/{olaylar,sahneler}/{_layout,index}.tsx  ← alt ekranı yok
 app/onay.tsx                                        ← kökte, formSheet (tek istisna)
 ```
 
@@ -481,7 +482,7 @@ e-posta + şifre + TOTP gerekir; arayüz bunu açıkça söyler, sessizce geçme
 
 **"Face ID ile giriş yapılır" ifadesi yasaktır.** Face ID cihazda yereldir ve sunucuya hiçbir
 şey kanıtlamaz; sunucuya karşı kimlik JWT'dir. Kayıtlı yüz seti değişirse Keychain girdisi
-geçersiz olur ve kullanıcı e-posta + şifre + TOTP ile baştan girer — bu bir arıza değil,
+geçersiz olur ve kullanıcı Apple ile giriş + TOTP ile baştan girer — bu bir arıza değil,
 tasarımın kendisi.
 
 **İki ayrı güven sınırı karıştırılmaz:** telefon ↔ araç **BLE bonding**'e dayanır ve araç
@@ -539,9 +540,10 @@ tools/        masaüstü araçları — can-analiz.py (log → aday CAN ID) · r
 `design/` altındaki `.dc.html` dosyaları Claude Design kanvasının kaynağıdır. Bir board'u
 değiştirirken hem buradaki dosyayı hem yayınlanmış artifact'i güncelle.
 
-Kanvas **43 pano / 7 grup**: sistem ve araç (4) · kurulum ve davranış (4) · malzeme, risk ve
-kodlama (4) · iOS kontrol ekranları (14) · iOS kimlik, güvenlik ve ayarlar (9) · bulut ve
-güvenlik (6) · sürüş verisi ve performans (2). Pano ekler/çıkarırsan `design/project/canvas.json` ve `design/README.md`
+Kanvas **53 pano / 9 grup**: sistem ve araç (4) · kurulum ve davranış (4) · malzeme, risk ve
+kodlama (5) · iOS kontrol ekranları (18) · iOS kimlik, güvenlik ve ayarlar (9) · bulut,
+güvenlik ve uzaktan erişim (3) · sürüş verisi ve performans (2) · egzoz ve hava süspansiyon (5) ·
+iPad (3). Pano ekler/çıkarırsan `design/project/canvas.json` ve `design/README.md`
 sayılarını da güncelle.
 
 **Pano doğrulaması iki adımdır, biri yetmez.** Ölçüm (içerik alt kenarı ≤ çerçeve) `overflow:
@@ -573,8 +575,8 @@ yığından çıktı.
 | Animasyon | `react-native-reanimated` — fizik tabanlı, web tarzı sert geçiş yok |
 | Veri tabanı / kimlik | **Supabase** — Postgres + Auth + RLS |
 | Oturum saklama | **`expo-secure-store`** (iOS Keychain) · `persistSession: true` |
-| Uzak veri | **TanStack Query** — Supabase ve Vercel uçları |
-| Sunucu | **Vercel** Edge/Serverless (`api/`), Supabase JWT ile korunur |
+| Uzak veri | **TanStack Query** — Supabase uçları |
+| Sunucu | **Supabase Edge Functions** (`supabase/functions/`) — Vercel yığından çıktı |
 | BLE | `react-native-ble-plx` |
 
 ### Klasör adı neden `ios/` değil

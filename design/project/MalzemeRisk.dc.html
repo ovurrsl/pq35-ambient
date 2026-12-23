@@ -45,7 +45,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
   </div>
 
   <!-- ANA SATIR -->
-  <div style="height: 864px; flex-shrink: 0; display: flex; gap: 32px;">
+  <div style="height: 1222px; flex-shrink: 0; display: flex; gap: 32px;">
 
     <!-- SOL: MALZEME LİSTESİ -->
     <div style="width: 700px; height: 1222px; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; overflow: hidden;">
@@ -75,6 +75,11 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
             <td style="font-size: 12px; color: #E8EEF4; padding: 3px 8px 3px 0; border-bottom: 1px solid #2A3746; line-height: 1.35;">Arduino GIGA R1 WiFi — Kontrolcü B <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #0B0F14; background: #E5533D; border-radius: 4px; padding: 1px 6px;">2. faz</span></td>
             <td style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #E8EEF4; padding: 3px 8px; border-bottom: 1px solid #2A3746;">1 (elde)</td>
             <td style="font-size: 11px; color: #93A2B3; padding: 3px 0 3px 8px; border-bottom: 1px solid #2A3746; line-height: 1.35;">Dahili FDCAN ile Antriebs 500 kbps · 76 GPIO, 14 analog · hava, Varex, IMU, SD, SIM808 · yalnızca Kl.15</td>
+          </tr>
+          <tr>
+            <td style="font-size: 12px; color: #E8EEF4; padding: 3px 8px 3px 0; border-bottom: 1px solid #2A3746; line-height: 1.35;">TJA1042 CAN transceiver <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #0B0F14; background: #E5533D; border-radius: 4px; padding: 1px 6px;">2. faz</span></td>
+            <td style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #E8EEF4; padding: 3px 8px; border-bottom: 1px solid #2A3746;">1</td>
+            <td style="font-size: 11px; color: #93A2B3; padding: 3px 0 3px 8px; border-bottom: 1px solid #2A3746; line-height: 1.35;">Antriebs hattı; GIGA'da yok · VIO'lu sürüm (T/3), 3,3 V mantık · TX bağlanmaz</td>
           </tr>
           <tr>
             <td style="font-size: 12px; color: #E8EEF4; padding: 3px 8px 3px 0; border-bottom: 1px solid #2A3746; line-height: 1.35;">6 eksenli MEMS IMU <span style="font-family: 'JetBrains Mono', monospace; font-size: 9.5px; font-weight: 700; color: #0B0F14; background: #8FD0FF; border-radius: 4px; padding: 1px 6px;">3. faz</span></td>
@@ -192,7 +197,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
             <td style="font-size: 11px; color: #93A2B3; padding: 3px 0 3px 8px; border-bottom: 1px solid #2A3746; line-height: 1.35;">Wake-on-bus: CAN aktivitesiyle uyanma pini</td>
           </tr>
           <tr>
-            <td style="font-size: 12px; color: #E8EEF4; padding: 3px 8px 3px 0; border-bottom: 1px solid #2A3746; line-height: 1.35;">OBDeleven / VCDS-Lite</td>
+            <td style="font-size: 12px; color: #E8EEF4; padding: 3px 8px 3px 0; border-bottom: 1px solid #2A3746; line-height: 1.35;">OBDeleven</td>
             <td style="font-family: 'JetBrains Mono', monospace; font-size: 12px; color: #E8EEF4; padding: 3px 8px; border-bottom: 1px solid #2A3746;">elde var</td>
             <td style="font-size: 11px; color: #93A2B3; padding: 3px 0 3px 8px; border-bottom: 1px solid #2A3746; line-height: 1.35;">DTC kontrolü, kodlama trace'i, kötü yazmadan kurtarma</td>
           </tr>
@@ -235,7 +240,8 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       </div>
     </div>
 
-    <!-- SAĞ: RİSK KAYDI -->
+    <!-- SAĞ SÜTUN: RİSK KAYDI, ŞERİT GÜCÜ, GERÇEK RİSK -->
+    <div style="width: 740px; flex-shrink: 0; display: flex; flex-direction: column; gap: 20px;">
     <div style="width: 740px; height: 875px; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; overflow: hidden;">
       <h2 style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93A2B3;">RİSK KAYIT DEFTERİ — 17 MADDE</h2>
       <div style="font-size: 12px; line-height: 1.4; color: #93A2B3; margin-top: 5px;">8 madde v1'de · 2 madde v2'ye ertelendi · 3 madde Antriebs (2. faz) · 4 madde SIM808 / bulut (3. faz).</div>
@@ -358,12 +364,7 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       <div style="margin-top: auto; padding-top: 10px; border-top: 1px solid #2A3746; font-size: 11.5px; line-height: 1.45; color: #93A2B3;">1–2 v2'ye ertelendi (Kl.30 / parazitik akım); 4 · 12 · 13 Antriebs kanalına ait (2. faz); 14–17 SIM808 ve bulut koluna ait (3. faz); kalan 8 madde v1 kurulumunun parçası.</div>
     </div>
 
-  </div>
-
-  <!-- ALT ŞERİT -->
-  <div style="height: 120px; flex-shrink: 0; display: flex; gap: 32px;">
-
-    <div style="width: 700px; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 12px 20px; display: flex; flex-direction: column; gap: 6px;">
+    <div style="width: 740px; box-sizing: border-box; background: #131A22; border: 1px solid #2A3746; border-radius: 14px; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px;">
       <h2 style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93A2B3;">ŞERİT GÜÇ ARİTMETİĞİ — ~1,25 A/m · SİGORTA ÖLÇÜMLE BOYUTLANIR</h2>
 
       <div style="display: flex; align-items: flex-start; gap: 14px;">
@@ -402,10 +403,11 @@ code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
       </div>
     </div>
 
-    <div style="width: 740px; box-sizing: border-box; background: rgba(255,90,90,0.08); border: 1px solid #FF5A5A; border-radius: 14px; padding: 12px 20px; display: flex; flex-direction: column; gap: 8px;">
+    <div style="width: 740px; box-sizing: border-box; background: rgba(255,90,90,0.08); border: 1px solid #FF5A5A; border-radius: 14px; padding: 16px 20px; display: flex; flex-direction: column; gap: 8px;">
       <div style="font-family: 'JetBrains Mono', monospace; font-size: 11px; letter-spacing: 0.12em; color: #FF5A5A;">GERÇEK RİSK</div>
       <div style="font-size: 16px; line-height: 1.45; color: #E8EEF4;">Tehlike hacker değil: gerçek risk <strong style="color: #FF8F8F;">CAN-H/L'yi yanlış bağlayıp aracı kilitlemek.</strong></div>
       <div style="font-size: 12px; line-height: 1.45; color: #93A2B3;">"Askeri düzey" dili spesifikasyondan çıkarıldı; yerine ölçülebilir prosedür kondu: akü (−) sökülü çalış, pinleri şemadan teyit et, önce ölç, sonra DTC oku.</div>
+    </div>
     </div>
 
   </div>

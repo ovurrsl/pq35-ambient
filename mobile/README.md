@@ -321,4 +321,4 @@ npm run lint
 ## Tasarım kaynağı
 
 Ekranların içerik spesifikasyonu [`design/`](../design) altındaki kanvastır
-(31 pano, 16'sı iOS ekranı). **Kanvas ile kod çelişirse kanvas kazanır.**
+(53 pano; 27'si iPhone, 3'ü iPad ekranı). **Kanvas ile kod çelişirse kanvas kazanır.**
