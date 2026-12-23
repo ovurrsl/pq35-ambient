@@ -10,6 +10,20 @@ export interface Theme {
   a11y: AccessibilityPrefs;
 }
 
+/**
+ * Kontrastı Artır açıkken ikincil metin bir basamak belirginleşir, çizgiler görünür olur
+ * (`accessibility.md › Vision`: artırılmış kontrast ayarına uyum beklenir).
+ */
+const KONTRASTLI: Readonly<Record<ColorSchemeName, ThemeColors>> = {
+  dark: { ...COLORS.dark, muted: COLORS.dark.text, dim: COLORS.dark.muted, line: COLORS.dark.dim },
+  light: {
+    ...COLORS.light,
+    muted: COLORS.light.text,
+    dim: COLORS.light.muted,
+    line: COLORS.light.dim,
+  },
+};
+
 const ThemeContext = createContext<Theme | null>(null);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -18,7 +32,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
   const a11y = useAccessibilityPrefs();
 
   const value = useMemo<Theme>(
-    () => ({ scheme, colors: COLORS[scheme], a11y }),
+    () => ({ scheme, colors: a11y.increaseContrast ? KONTRASTLI[scheme] : COLORS[scheme], a11y }),
     [scheme, a11y]
   );
 

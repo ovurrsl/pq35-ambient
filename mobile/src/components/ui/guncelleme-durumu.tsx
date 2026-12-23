@@ -1,33 +1,23 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Updates from 'expo-updates';
 
-import { useTheme } from '@/theme/theme-provider';
-import { FONTS, HIT_SIZE, RADIUS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+import { Bilgi } from './bilgi';
+import { Grup } from './card';
+import { Dugme } from './dugme';
+import { DataRow } from './row';
 
 /**
  * Uygulama güncellemesinin durumu.
  *
- * NEDEN VAR: uygulama kendini güncelliyordu ama bunu hiç söylemiyordu. Yapının gerçek
- * ayarları (yüklü .ipa'nın `Expo.plist`'inden okundu):
+ * NEDEN VAR: uygulama kendini güncelliyordu ama bunu hiç söylemiyordu. Yapının ayarları
+ * (yüklü .ipa'nın `Expo.plist`'inden): `CheckOnLaunch = ALWAYS`, `LaunchWaitMs = 0`. Yani
+ * uygulama önbellekteki sürümle **hemen** açılır, yenisini arka planda indirir ve yeni
+ * sürüm **bir sonraki açılışta** devreye girer. Yazmadığı için kullanıcı "güncellendi"
+ * denen değişikliği göremiyordu.
  *
- *   EXUpdatesEnabled        True
- *   EXUpdatesCheckOnLaunch  ALWAYS       → her soğuk açılışta sunucuya sorulur
- *   EXUpdatesLaunchWaitMs   0            → BEKLENMEZ
- *
- * `LaunchWaitMs = 0` olduğu için uygulama **önbellekteki paketle hemen açılır** ve yeni
- * paketi arka planda indirir; indirilen paket **bir sonraki açılışta** devreye girer.
- * Yani kullanıcı açısından bir açılışlık gecikme var ve hiçbir yerde yazmıyordu:
- * "güncelledim" denen bir değişikliği göremeyip uygulamayı tekrar tekrar kapatıp açmak
- * tam olarak bu boşluktan çıkıyor.
- *
- * Çözüm `fallbackToCacheTimeout` vermek DEĞİL: o, her soğuk açılışta açılış ekranında
- * ağ beklemek demek — kötü şebekede görünür bir takılma. Bunun yerine durum **arayüzde**
- * gösteriliyor ve hazır olan güncelleme tek dokunuşla uygulanıyor
- * (`feedback.md › Best practices`: geri bildirim uyarı penceresinde değil arayüzde durur).
+ * `fallbackToCacheTimeout` vermek çözüm değil: her açılışta ağ beklemek demek olurdu.
  */
 export function GuncellemeDurumu() {
-  const { colors } = useTheme();
   const { currentlyRunning, isUpdatePending, isDownloading, isChecking } = Updates.useUpdates();
   const [uyguluyor, setUyguluyor] = useState(false);
 
@@ -36,92 +26,54 @@ export function GuncellemeDurumu() {
     try {
       await Updates.reloadAsync();
     } catch {
-      // Yeniden başlatma başarısızsa güncelleme yine bir sonraki açılışta devreye girer;
-      // burada kullanıcıya verilecek ek bir eylem yok.
+      // Yeniden başlatma başarısızsa güncelleme yine bir sonraki açılışta devreye girer.
       setUyguluyor(false);
     }
   }, []);
 
-  if (!Updates.isEnabled) {
-    return (
-      <Text style={[styles.not, { color: colors.dim }]} maxFontSizeMultiplier={2}>
-        Bu yapıda canlı güncelleme yok (geliştirme derlemesi).
-      </Text>
-    );
-  }
+  const surum = !Updates.isEnabled
+    ? 'Geliştirme sürümü'
+    : currentlyRunning.isEmbeddedLaunch
+      ? 'İlk kurulan sürüm'
+      : (currentlyRunning.createdAt?.toLocaleString('tr-TR', {
+          dateStyle: 'medium',
+          timeStyle: 'short',
+        }) ?? null);
 
-  /** Gömülü paketle mi yoksa indirilmiş bir güncellemeyle mi çalışıyoruz? */
-  const kaynak = currentlyRunning.isEmbeddedLaunch
-    ? 'Derlemeyle gelen sürüm'
-    : `Güncelleme ${(currentlyRunning.updateId ?? '').slice(0, 8)}`;
+  const durum = isUpdatePending
+    ? 'Yeni sürüm hazır'
+    : isDownloading
+      ? 'İndiriliyor…'
+      : isChecking
+        ? 'Denetleniyor…'
+        : 'Kendiliğinden yapılır';
 
   return (
-    <View style={styles.kap}>
-      <View style={styles.satir}>
-        <Text style={[styles.etiket, { color: colors.muted }]} maxFontSizeMultiplier={1.6}>
-          Çalışan sürüm
-        </Text>
-        <Text style={[styles.deger, { color: colors.text }]} maxFontSizeMultiplier={1.6}>
-          {kaynak}
-        </Text>
-      </View>
-
-      {isChecking || isDownloading ? (
-        <View style={styles.durumSatir}>
-          <ActivityIndicator color={colors.muted} />
-          <Text style={[styles.not, { color: colors.dim }]} maxFontSizeMultiplier={2}>
-            {isDownloading ? 'Yeni sürüm indiriliyor…' : 'Güncelleme aranıyor…'}
-          </Text>
-        </View>
-      ) : null}
-
+    <>
+      <Grup
+        baslik="Uygulama sürümü"
+        not={
+          Updates.isEnabled
+            ? 'Yeni sürüm arka planda iner ve uygulamayı kapatıp açınca devreye girer.'
+            : 'Bu sürüm kendini güncellemez.'
+        }>
+        <DataRow etiket="Yüklü sürüm" deger={surum} yok="Bilinmiyor" />
+        {Updates.isEnabled ? <DataRow etiket="Güncelleme" deger={durum} /> : null}
+      </Grup>
       {isUpdatePending ? (
         <>
-          <Text style={[styles.not, { color: colors.text }]} maxFontSizeMultiplier={2}>
-            Yeni sürüm indirildi. Uygulamayı bir daha açtığında kendiliğinden devreye girer;
-            beklemek istemezsen şimdi uygula.
-          </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Güncellemeyi uygula"
-            accessibilityHint="Uygulamayı yeniden başlatır"
-            disabled={uyguluyor}
+          <Bilgi ton="tamam" baslik="Yeni sürüm indirildi">
+            Şimdi uygularsan uygulama yeniden başlar.
+          </Bilgi>
+          <Dugme
+            baslik="Şimdi güncelle"
+            ikon="arrow.clockwise"
+            calisiyor={uyguluyor}
+            calisiyorBasligi="Yeniden başlatılıyor…"
             onPress={uygula}
-            style={({ pressed }) => [
-              styles.dugme,
-              { backgroundColor: colors.accent, opacity: pressed || uyguluyor ? 0.7 : 1 },
-            ]}>
-            {uyguluyor ? <ActivityIndicator color={colors.bg} /> : null}
-            <Text style={[styles.dugmeMetin, { color: colors.bg }]} maxFontSizeMultiplier={1.4}>
-              {uyguluyor ? 'Yeniden başlatılıyor…' : 'Güncellemeyi uygula'}
-            </Text>
-          </Pressable>
+          />
         </>
-      ) : (
-        <Text style={[styles.not, { color: colors.dim }]} maxFontSizeMultiplier={2}>
-          Güncellemeler her açılışta arka planda indirilir ve bir sonraki açılışta devreye
-          girer. Kapatıp açmak için uygulamayı görev değiştiriciden tamamen kapatman gerekir.
-        </Text>
-      )}
-    </View>
+      ) : null}
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  kap: { gap: SPACING.xs },
-  satir: { flexDirection: 'row', alignItems: 'baseline', gap: SPACING.sm },
-  etiket: { flex: 1, ...FONTS.body, fontSize: TYPE_SCALE.label },
-  deger: { ...FONTS.mono, fontSize: TYPE_SCALE.caption, textAlign: 'right' },
-  durumSatir: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  not: { ...FONTS.body, fontSize: TYPE_SCALE.caption, lineHeight: 17 },
-  dugme: {
-    flexDirection: 'row',
-    gap: SPACING.sm,
-    minHeight: HIT_SIZE,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: SPACING.xs,
-  },
-  dugmeMetin: { ...FONTS.bodySemiBold, fontSize: TYPE_SCALE.body },
-});

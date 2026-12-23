@@ -1,332 +1,174 @@
-import { useCallback, useState, type JSX } from 'react';
-import {
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-} from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import * as Haptics from 'expo-haptics';
 import { SymbolView } from 'expo-symbols';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Anahtar } from '@/components/ui/anahtar';
-import { Card, RuleBox, SectionLabel } from '@/components/ui/card';
-import { Pill, UnverifiedBadge } from '@/components/ui/pill';
-import { ParlaklikKaydiraci } from '@/components/ui/slider';
+import { Ayrinti, Bilgi } from '@/components/ui/bilgi';
+import { Grup } from '@/components/ui/card';
+import { Dugme } from '@/components/ui/dugme';
+import { KabinOnizleme } from '@/components/ui/kabin-onizleme';
+import { Metin } from '@/components/ui/metin';
+import { ToggleRow } from '@/components/ui/row';
+import { Sayfa } from '@/components/ui/sayfa';
+import { YuzdeKaydiraci } from '@/components/ui/slider';
+import {
+  AYAR_NOTU,
+  BOLGE_PARCALARI,
+  bolgeOzeti,
+  bolgeRengi,
+  OLAY_IDS,
+  OLAYLAR,
+  yananIsiklar,
+} from '@/lib/ambiyans';
+import { useAmbiyans } from '@/state/ambiyans-context';
 import { useTheme } from '@/theme/theme-provider';
-import { EVENT_COLORS, FONTS, HIT_SIZE, MARKA_ETIKET, RADIUS, SPACING, TYPE_SCALE, ZONE_COLORS, ZONE_IDS, ZONE_LABELS, type ZoneId } from '@/theme/tokens';
-
-/**
- * Bölge detayı.
- *
- * Buradaki renk ve parlaklık aracın değil, **uygulamanın** kararıdır (Yol A). Araç yalnızca
- * tetik üretir; CAN her iki kanalda da Listen-Only dinlenir ve araca komut yazılmaz.
- */
-
-/** Alt bölüm adları — kaynak: design/project/AppZonDetay.dc.html ve AppZonlar.dc.html. */
-const ALT_BOLUMLER: Readonly<Record<ZoneId, readonly string[]>> = {
-  z1: ['Kulp', 'Cep', 'Şerit'],
-  z2: ['Kulp', 'Cep', 'Şerit'],
-  z3: ['Sürücü', 'Yolcu'],
-  z4: ['Torpido', 'Konsol'],
-  z5: ['Yan döşeme', 'Şerit'],
-  z6: ['Yan döşeme', 'Şerit'],
-  z7: ['Sol', 'Sağ'],
-};
-
-/** Bölge renklerinin adları — CLAUDE.md §4 renk aileleri. */
-const RENK_ADLARI: Readonly<Record<ZoneId, string>> = {
-  z1: 'Buz mavisi',
-  z2: 'Lavanta',
-  z3: 'Nane',
-  z4: 'Amber',
-  z5: 'İndigo',
-  z6: 'Pembe',
-  z7: 'Turkuaz',
-};
+import {
+  EVENT_COLORS,
+  MARKA_ETIKET,
+  RADIUS,
+  SPACING,
+  ZONE_COLORS,
+  ZONE_IDS,
+  ZONE_LABELS,
+  type ZoneId,
+} from '@/theme/tokens';
 
 interface HazirRenk {
-  deger: string;
-  ad: string;
+  readonly deger: string;
+  readonly ad: string;
 }
 
-/**
- * Hazır palet. Gerçek renk çarkı ileride gelir; şimdilik bölge renkleri ve birkaç nötr.
- * Beyaz token'larda yok — şeridin tam beyaz çıkışı olduğu için tek literal değer budur.
- */
+/** Bölgelerin kendi renkleri (CLAUDE.md §4), beyaz ve üç ek renk. */
 const HAZIR_RENKLER: readonly HazirRenk[] = [
   { deger: '#FFFFFF', ad: 'Beyaz' },
-  ...ZONE_IDS.map((id): HazirRenk => ({ deger: ZONE_COLORS[id], ad: RENK_ADLARI[id] })),
+  { deger: ZONE_COLORS.z1, ad: 'Buz mavisi' },
+  { deger: ZONE_COLORS.z2, ad: 'Lavanta' },
+  { deger: ZONE_COLORS.z3, ad: 'Nane' },
+  { deger: ZONE_COLORS.z4, ad: 'Amber' },
+  { deger: ZONE_COLORS.z5, ad: 'İndigo' },
+  { deger: ZONE_COLORS.z6, ad: 'Pembe' },
+  { deger: ZONE_COLORS.z7, ad: 'Turkuaz' },
   { deger: EVENT_COLORS.door, ad: 'Kırmızı' },
   { deger: EVENT_COLORS.turn, ad: 'Sarı' },
   { deger: EVENT_COLORS.reverse, ad: 'Gri mavi' },
 ];
 
-interface OlayTanimi {
-  anahtar: OlayAnahtari;
-  ad: string;
-  aciklama: string;
-  renk: string;
-}
-
-type OlayAnahtari = 'kapi' | 'sinyal' | 'geri' | 'redline';
-
-/** Açıklamalar CLAUDE.md §5'teki öncelik makinesinden; davranış uydurulmaz. */
-const OLAYLAR: readonly OlayTanimi[] = [
-  { anahtar: 'kapi', ad: 'Kapı', aciklama: 'Kapı açıkken düz kırmızı', renk: EVENT_COLORS.door },
-  { anahtar: 'sinyal', ad: 'Sinyal', aciklama: 'Flaşör bitinin yükselen kenarında sweep', renk: EVENT_COLORS.turn },
-  { anahtar: 'geri', ad: 'Geri vites', aciklama: 'Geri viteste devreye girer', renk: EVENT_COLORS.reverse },
-  { anahtar: 'redline', ad: 'Redline', aciklama: 'Devir eşiğinde shift-light', renk: EVENT_COLORS.redline },
-];
-
-type DavranisModu = 'bagimsiz' | 'paylasimli';
-
 function bolgeMu(deger: unknown): deger is ZoneId {
   return typeof deger === 'string' && (ZONE_IDS as readonly string[]).includes(deger);
 }
 
-export default function BolgeDetayRotasi(): JSX.Element {
+export default function BolgeDetayRotasi() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const ham: unknown = id;
   return bolgeMu(ham) ? <BolgeDetay id={ham} /> : <BolgeBulunamadi />;
 }
 
-function BolgeDetay({ id }: { id: ZoneId }): JSX.Element {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+function BolgeDetay({ id }: { id: ZoneId }) {
+  const { ayarlar, bolgeyiAyarla, renkSec, ortakRengiKullan, olayBolgesiniAyarla } =
+    useAmbiyans();
 
-  const bolgeRengi = ZONE_COLORS[id];
-  const sira = ZONE_IDS.indexOf(id) + 1;
-
-  const [renk, setRenk] = useState<string>(bolgeRengi);
-  const [parlaklik, setParlaklik] = useState<number>(72);
-  const [mod, setMod] = useState<DavranisModu>('paylasimli');
-  const [olaylaraTepki, setOlaylaraTepki] = useState<boolean>(true);
-  const [olayDurumu, setOlayDurumu] = useState<Record<OlayAnahtari, boolean>>({
-    kapi: true,
-    sinyal: true,
-    geri: true,
-    redline: false,
-  });
-
-  const olayAnahtarla = useCallback((anahtar: OlayAnahtari, acik: boolean): void => {
-    setOlayDurumu((onceki) => ({ ...onceki, [anahtar]: acik }));
-  }, []);
-
-  const secilenRenkAdi =
-    HAZIR_RENKLER.find((secenek) => secenek.deger === renk)?.ad ?? RENK_ADLARI[id];
+  const bolge = ayarlar.bolgeler[id];
+  const renk = bolgeRengi(ayarlar, id);
+  const renkAdi = HAZIR_RENKLER.find((r) => r.deger === renk)?.ad ?? 'Özel renk';
+  const ortaklar = ZONE_IDS.filter((z) => ayarlar.bolgeler[z].ortak);
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[
-        styles.page,
-        { backgroundColor: colors.bg, paddingBottom: insets.bottom + SPACING.xxl },
-      ]}>
+    <Sayfa>
       <Stack.Screen options={{ title: ZONE_LABELS[id] }} />
 
-      <View style={styles.basliklar}>
-        <View style={[styles.rozet, { backgroundColor: bolgeRengi }]}>
-          <Text style={[styles.rozetMetin, { color: MARKA_ETIKET }]} maxFontSizeMultiplier={1.4}>
-            {id.toUpperCase()}
-          </Text>
-        </View>
-        <Text style={[styles.baslik, { color: colors.text }]} maxFontSizeMultiplier={1.8}>
-          {ZONE_LABELS[id]}
-        </Text>
-        <Text style={[styles.siraMetin, { color: colors.dim }]} maxFontSizeMultiplier={1.4}>
-          Bölge {sira} / 7
-        </Text>
-      </View>
+      {ayarlar.sistemAcik ? null : (
+        <Bilgi baslik="Ambiyans ışıkları kapalı">
+          Seçimlerin saklanır. Işıkları ana ekrandan açınca bu bölge de yanar.
+        </Bilgi>
+      )}
 
-      <View style={styles.cipler}>
-        <Pill dotColor={colors.ok}>Uygulama rengi</Pill>
-        <Pill tone="uyari" veri>LISTEN-ONLY</Pill>
-      </View>
-
-      <Card>
-        <SectionLabel>SEÇİLİ RENK</SectionLabel>
-        <View style={styles.renkOzet}>
-          <View style={[styles.renkOnizleme, { backgroundColor: renk, borderColor: colors.line }]} />
-          <View style={styles.renkMetin}>
-            <Text style={[styles.renkKod, { color: colors.text }]} maxFontSizeMultiplier={1.4}>
-              {renk.toUpperCase()}
-            </Text>
-            <Text style={[styles.renkAd, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-              {secilenRenkAdi}
-            </Text>
-          </View>
+      <Grup>
+        <View style={styles.kabin}>
+          <KabinOnizleme isiklar={yananIsiklar(ayarlar)} vurgu={id} genislik={104} />
         </View>
-
-        <View style={styles.palet}>
-          {HAZIR_RENKLER.map((secenek) => (
-            <RenkKaresi
-              key={secenek.deger}
-              secenek={secenek}
-              secili={secenek.deger === renk}
-              onSec={setRenk}
-            />
-          ))}
-        </View>
-      </Card>
-
-      <Card>
-        <View style={styles.parlaklikBasi}>
-          <Text style={[styles.satirAd, { color: colors.text }]} maxFontSizeMultiplier={2}>
-            Parlaklık
-          </Text>
-          <Text style={[styles.yuzde, { color: renk }]} maxFontSizeMultiplier={1.4}>
-            %{parlaklik}
-          </Text>
-        </View>
-        <ParlaklikKaydiraci
-          deger={parlaklik}
-          onDegisti={setParlaklik}
-          renk={renk}
-          etiket={`${ZONE_LABELS[id]} parlaklığı`}
+        <ToggleRow
+          baslik="Bu bölge yansın"
+          altBaslik={`Bu bölgede ${BOLGE_PARCALARI[id]} var`}
+          deger={bolge.acik}
+          onDegisim={(acik) => bolgeyiAyarla(id, { acik })}
         />
-      </Card>
+        <YuzdeKaydiraci
+          etiket="Parlaklık"
+          deger={bolge.parlaklik}
+          onDegisti={(parlaklik) => bolgeyiAyarla(id, { parlaklik })}
+          kilitli={!bolge.acik}
+        />
+      </Grup>
 
-      <Card>
-        <SectionLabel>DAVRANIŞ MODU</SectionLabel>
-        <Text style={[styles.govde, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-          {mod === 'paylasimli'
-            ? 'Paylaşımlı: taban katmanı 7 bölgede ortak.'
-            : 'Bağımsız: bu bölge kendi tabanını kullanır.'}
-        </Text>
-        <View style={[styles.segment, { backgroundColor: colors.glassFallback, borderColor: colors.line }]}>
-          <ModSecenegi
-            etiket="Bağımsız"
-            deger="bagimsiz"
-            secili={mod === 'bagimsiz'}
-            onSec={setMod}
-          />
-          <ModSecenegi
-            etiket="Paylaşımlı"
-            deger="paylasimli"
-            secili={mod === 'paylasimli'}
-            onSec={setMod}
-          />
-        </View>
-      </Card>
-
-      <Card>
-        <View style={styles.satir}>
-          <View style={styles.satirMetin}>
-            <Text style={[styles.satirAd, { color: colors.text }]} maxFontSizeMultiplier={2}>
-              Araç olaylarına tepki ver
-            </Text>
-            <Text style={[styles.satirAlt, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-              Kapı · sinyal · geri vites · redline
-            </Text>
+      <Grup
+        baslik="Renk"
+        not={
+          bolge.ortak
+            ? `Seçtiğin renk ortak rengi kullanan bütün bölgelere uygulanır: ${bolgeOzeti(ortaklar)}.`
+            : undefined
+        }>
+        <View style={styles.renkler}>
+          <Metin>{renkAdi}</Metin>
+          <View
+            accessibilityRole="radiogroup"
+            accessibilityLabel="Renk"
+            style={styles.palet}>
+            {HAZIR_RENKLER.map((r) => (
+              <RenkKaresi
+                key={r.deger}
+                secenek={r}
+                secili={r.deger === renk}
+                onSec={() => renkSec(id, r.deger)}
+              />
+            ))}
           </View>
-          <Anahtar
-            erisimEtiketi="Bu bölge araç olaylarına tepki versin"
-            deger={olaylaraTepki}
-            onDegisim={setOlaylaraTepki}
-          />
         </View>
+        <ToggleRow
+          baslik="Ortak rengi kullan"
+          altBaslik="Bu seçenek açık olan bölgeler aynı renkte yanar"
+          deger={bolge.ortak}
+          onDegisim={(ortak) => ortakRengiKullan(id, ortak)}
+        />
+      </Grup>
 
-        <View style={[styles.ayirac, { backgroundColor: colors.line }]} />
-
-        {OLAYLAR.map((olay) => (
-          <OlaySatiri
-            key={olay.anahtar}
-            olay={olay}
-            acik={olayDurumu[olay.anahtar]}
-            devreDisi={!olaylaraTepki}
-            onAnahtar={olayAnahtarla}
+      <Grup
+        baslik="Araçta bir şey olunca"
+        not="Olay bitince bölge kendi rengine döner. Bütün bölgeleri birlikte ayarlamak için Olaylar sekmesine bak.">
+        {OLAY_IDS.map((olay) => (
+          <ToggleRow
+            key={olay}
+            nokta={OLAYLAR[olay].renk}
+            baslik={OLAYLAR[olay].ad}
+            altBaslik={OLAYLAR[olay].etki}
+            deger={ayarlar.olaylar[olay].includes(id)}
+            onDegisim={(acik) => olayBolgesiniAyarla(olay, id, acik)}
           />
         ))}
+      </Grup>
 
-        <Text style={[styles.govde, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-          Taban katmanı = uygulama rengi × gösterge dimmer × far durumu; olaylar bunun üstüne
-          geçici olarak biner ve mesaj 2 saniye kesilirse tabana dönülür.
-        </Text>
-        <Text style={[styles.oncelik, { color: colors.dim }]} maxFontSizeMultiplier={1.4}>
-          uygulama override › geri vites › kapı › sinyal › redline › taban
-        </Text>
-      </Card>
+      <Metin tur="dipnot" style={styles.not}>
+        {AYAR_NOTU}
+      </Metin>
 
-      <Card>
-        <View style={styles.parlaklikBasi}>
-          <SectionLabel>ALT BÖLÜMLER</SectionLabel>
-          <UnverifiedBadge>MONTAJDA ÖLÇÜLECEK</UnverifiedBadge>
-        </View>
-        <Text style={[styles.govde, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-          Alt bölümler ayrı hat değildir; tek veri hattındaki piksel aralıklarıdır. Aralıklar
-          şerit kesilip takıldıktan sonra sayılır — buraya tahmini piksel yazılmaz.
-        </Text>
-        {ALT_BOLUMLER[id].map((ad, i, hepsi) => (
-          <View key={ad}>
-            <View style={styles.satir}>
-              <View style={[styles.altNokta, { backgroundColor: renk }]} />
-              <View style={styles.satirMetin}>
-                <Text style={[styles.satirAd, { color: colors.text }]} maxFontSizeMultiplier={2}>
-                  {ad}
-                </Text>
-                <Text style={[styles.satirAlt, { color: colors.dim }]} maxFontSizeMultiplier={2}>
-                  piksel aralığı ölçülmedi
-                </Text>
-              </View>
-            </View>
-            {i === hepsi.length - 1 ? null : (
-              <View style={[styles.ayirac, { backgroundColor: colors.line }]} />
-            )}
-          </View>
-        ))}
-      </Card>
-
-      <RuleBox title="ARACA HİÇBİR ŞEY YAZILMAZ">
-        Bu ekrandaki seçimler BLE üzerinden ESP32-S3’e gider. CAN hattı yalnızca dinlenir;
-        renk aracın ekranından okunmaz ve araca komut yazılmaz.
-      </RuleBox>
-    </ScrollView>
+      <Ayrinti baslik="Bölgenin parçaları">
+        {`Bu bölgede ${BOLGE_PARCALARI[id]} var ve hepsi tek veri hattına bağlı. Parçaları ayrı ayrı ayarlamak, şeritler takılıp ölçüldükten sonra eklenecek.`}
+      </Ayrinti>
+    </Sayfa>
   );
 }
 
-function BolgeBulunamadi(): JSX.Element {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
+function BolgeBulunamadi() {
   const router = useRouter();
-
-  const listeyeDon = useCallback((): void => {
-    router.replace('/(tabs)/bolgeler');
-  }, [router]);
-
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[
-        styles.bosPage,
-        { backgroundColor: colors.bg, paddingBottom: insets.bottom + SPACING.xxl },
-      ]}>
-      <SymbolView
-        name="questionmark.circle"
-        size={56}
-        tintColor={colors.muted}
-        fallback={<View style={[styles.bosIkon, { borderColor: colors.muted }]} />}
-      />
-      <Text style={[styles.baslik, { color: colors.text }]} maxFontSizeMultiplier={1.8}>
-        Bölge bulunamadı
-      </Text>
-      <Text style={[styles.govde, { color: colors.muted, textAlign: 'center' }]} maxFontSizeMultiplier={2}>
-        Sistemde yedi bölge var: Z1–Z7. Aradığın adres bunlardan biri değil.
-      </Text>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Bölgeler listesine dön"
-        onPress={listeyeDon}
-        style={({ pressed }) => [
-          styles.birincil,
-          { backgroundColor: colors.accent, opacity: pressed ? 0.7 : 1 },
-        ]}>
-        <Text style={[styles.birincilMetin, { color: colors.bg }]} maxFontSizeMultiplier={1.4}>
-          Bölgelere dön
-        </Text>
-      </Pressable>
-    </ScrollView>
+    <Sayfa ortala>
+      <Metin tur="altBaslik" accessibilityRole="header" style={styles.ortali}>
+        Böyle bir bölge yok
+      </Metin>
+      <Metin renk="muted" style={styles.ortali}>
+        Araçta yedi ışık bölgesi var; açmaya çalıştığın bağlantı bunlardan birine gitmiyor.
+      </Metin>
+      <Dugme baslik="Bölgelere dön" onPress={() => router.replace('/(tabs)/bolgeler')} />
+    </Sayfa>
   );
 }
 
@@ -337,145 +179,54 @@ function RenkKaresi({
 }: {
   secenek: HazirRenk;
   secili: boolean;
-  onSec: (deger: string) => void;
-}): JSX.Element {
+  onSec: () => void;
+}) {
   const { colors } = useTheme();
-  const sec = useCallback((): void => onSec(secenek.deger), [onSec, secenek.deger]);
-
   return (
     <Pressable
       accessibilityRole="radio"
-      accessibilityLabel={`Hazır renk: ${secenek.ad}`}
-      accessibilityState={{ selected: secili, checked: secili }}
-      onPress={sec}
-      style={({ pressed }) => [styles.renkKareDokunma, { opacity: pressed ? 0.6 : 1 }]}>
-      <View
-        style={[
-          styles.renkKare,
-          {
-            backgroundColor: secenek.deger,
-            borderColor: secili ? colors.text : colors.line,
-            borderWidth: secili ? 3 : StyleSheet.hairlineWidth,
-          },
-        ]}
-      />
-    </Pressable>
-  );
-}
-
-function ModSecenegi({
-  etiket,
-  deger,
-  secili,
-  onSec,
-}: {
-  etiket: string;
-  deger: DavranisModu;
-  secili: boolean;
-  onSec: (deger: DavranisModu) => void;
-}): JSX.Element {
-  const { colors } = useTheme();
-  const sec = useCallback((): void => onSec(deger), [deger, onSec]);
-
-  return (
-    <Pressable
-      accessibilityRole="radio"
-      accessibilityLabel={etiket}
-      accessibilityState={{ selected: secili, checked: secili }}
-      onPress={sec}
+      accessibilityLabel={secenek.ad}
+      accessibilityState={{ checked: secili }}
+      onPress={() => {
+        if (secili) return;
+        void Haptics.selectionAsync();
+        onSec();
+      }}
       style={({ pressed }) => [
-        styles.segmentSecenek,
+        styles.renk,
         {
-          backgroundColor: secili ? colors.surfaceRaised : 'transparent',
-          opacity: pressed ? 0.7 : 1,
+          backgroundColor: secenek.deger,
+          borderColor: secili ? colors.text : colors.line,
+          borderWidth: secili ? 3 : 1,
+          opacity: pressed ? 0.6 : 1,
         },
       ]}>
-      <Text
-        style={[styles.segmentMetin, { color: secili ? colors.text : colors.muted }]}
-        maxFontSizeMultiplier={1.6}>
-        {etiket}
-      </Text>
+      {/* Seçim yalnızca çerçeve rengiyle anlatılmaz; işaret her renkte okunur. */}
+      {secili ? (
+        <SymbolView
+          name="checkmark"
+          size={18}
+          weight="bold"
+          tintColor={MARKA_ETIKET}
+          fallback={<View style={styles.isaretYedek} />}
+        />
+      ) : null}
     </Pressable>
-  );
-}
-
-function OlaySatiri({
-  olay,
-  acik,
-  devreDisi,
-  onAnahtar,
-}: {
-  olay: OlayTanimi;
-  acik: boolean;
-  devreDisi: boolean;
-  onAnahtar: (anahtar: OlayAnahtari, acik: boolean) => void;
-}): JSX.Element {
-  const { colors } = useTheme();
-  const anahtarla = useCallback(
-    (yeni: boolean): void => onAnahtar(olay.anahtar, yeni),
-    [olay.anahtar, onAnahtar]
-  );
-
-  return (
-    <View style={[styles.satir, { opacity: devreDisi ? 0.45 : 1 }]}>
-      <View style={[styles.altNokta, { backgroundColor: olay.renk }]} />
-      <View style={styles.satirMetin}>
-        <Text style={[styles.satirAd, { color: colors.text }]} maxFontSizeMultiplier={2}>
-          {olay.ad}
-        </Text>
-        <Text style={[styles.satirAlt, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-          {olay.aciklama}
-        </Text>
-      </View>
-      <Anahtar
-        erisimEtiketi={`${olay.ad} olayına tepki ver`}
-        deger={acik}
-        kilitli={devreDisi}
-        onDegisim={anahtarla}
-        acikRengi={olay.renk}
-      />
-    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, paddingHorizontal: SPACING.lg, gap: SPACING.md },
-  bosPage: { flexGrow: 1, padding: SPACING.lg, gap: SPACING.md, alignItems: 'center', justifyContent: 'center' },
-  bosIkon: { width: 56, height: 56, borderRadius: RADIUS.pill, borderWidth: 2 },
-
-  basliklar: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  rozet: { width: 26, height: 26, borderRadius: RADIUS.pill, alignItems: 'center', justifyContent: 'center' },
-  rozetMetin: { ...FONTS.monoBold, fontSize: TYPE_SCALE.caption },
-  baslik: { flex: 1, ...FONTS.display, fontSize: 24 },
-  siraMetin: { ...FONTS.mono, fontSize: TYPE_SCALE.micro },
-  cipler: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-
-  renkOzet: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
-  renkOnizleme: { width: 64, height: 64, borderRadius: RADIUS.xl, borderWidth: StyleSheet.hairlineWidth },
-  renkMetin: { flex: 1, gap: 3 },
-  renkKod: { ...FONTS.monoBold, fontSize: 22 },
-  renkAd: { ...FONTS.body, fontSize: TYPE_SCALE.label },
-  palet: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.xs },
-  renkKareDokunma: { width: HIT_SIZE, height: HIT_SIZE, alignItems: 'center', justifyContent: 'center' },
-  renkKare: { width: 32, height: 32, borderRadius: RADIUS.pill },
-
-  parlaklikBasi: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: SPACING.sm },
-  yuzde: { ...FONTS.monoBold, fontSize: 14 },
-
-  segment: { flexDirection: 'row', borderRadius: RADIUS.md, borderWidth: StyleSheet.hairlineWidth, padding: 3, gap: 3 },
-  segmentSecenek: { flex: 1, minHeight: HIT_SIZE, borderRadius: RADIUS.sm, alignItems: 'center', justifyContent: 'center' },
-  segmentMetin: { ...FONTS.bodyMedium, fontSize: TYPE_SCALE.label },
-
-  satir: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, minHeight: HIT_SIZE + 4 },
-  satirMetin: { flex: 1, minWidth: 0, gap: 1 },
-  satirAd: { ...FONTS.bodySemiBold, fontSize: TYPE_SCALE.body },
-  satirAlt: { ...FONTS.body, fontSize: TYPE_SCALE.micro },
-  altNokta: { width: 10, height: 10, borderRadius: RADIUS.pill },
-  ayirac: { height: StyleSheet.hairlineWidth },
-  oncelik: { ...FONTS.mono, fontSize: 11, lineHeight: 16 },
-  govde: { ...FONTS.body, fontSize: TYPE_SCALE.label, lineHeight: 19 },
-
-
-  birincil: { minHeight: 52, minWidth: 200, borderRadius: RADIUS.md, alignItems: 'center', justifyContent: 'center', paddingHorizontal: SPACING.lg },
-  birincilMetin: { ...FONTS.bodySemiBold, fontSize: 16 },
+  kabin: { paddingVertical: SPACING.lg },
+  renkler: { paddingVertical: SPACING.md, gap: SPACING.md },
+  palet: { flexDirection: 'row', flexWrap: 'wrap', gap: SPACING.md },
+  renk: {
+    width: 44,
+    height: 44,
+    borderRadius: RADIUS.pill,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  isaretYedek: { width: 12, height: 12, borderRadius: 6, backgroundColor: MARKA_ETIKET },
+  not: { paddingHorizontal: SPACING.lg },
+  ortali: { textAlign: 'center' },
 });

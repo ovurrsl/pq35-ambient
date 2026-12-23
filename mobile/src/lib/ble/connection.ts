@@ -45,13 +45,13 @@ export type BluetoothDurumu =
  * açık olması araca bağlı olmak demek değildir.
  */
 export type AracBaglantisi =
-  /** Radyo durumu henüz okunmadı. Kısa sürer ama "bağlı değil" demek de bir iddiadır. */
-  | 'bilinmiyor'
   /** Bu yapıda BLE yok (Expo Go veya modül yüklenemedi). */
   | 'yok'
-  /** Radyo kapalı veya izin verilmemiş. */
+  /** Radyo kapalı. */
   | 'kapali'
-  /** Radyo hazır, araca bağlı değil. */
+  /** Kullanıcı uygulamaya Bluetooth izni vermemiş. Çözümü "kapalı"dan farklıdır. */
+  | 'izin-yok'
+  /** Araca bağlı değil. Radyo henüz sorulmadıysa da doğrudur: bağlı cihaz yoktur. */
   | 'bagli-degil'
   | 'baglaniyor'
   | 'bagli';
@@ -63,23 +63,11 @@ export interface BulunanCihaz {
   rssi: number | null;
 }
 
-/** BLE bu yapıda hiç kullanılabilir mi? Arayüz bunu sorup kullanıcıya doğrusunu söyler. */
-export function bleKullanilabilirMi(): boolean {
-  if (expoGoIcinde) return false;
-  try {
-    // Tembel yükleme kasıtlı: statik import Expo Go'da uygulamayı açılışta çökertir.
-    // eslint-disable-next-line @typescript-eslint/no-require-imports
-    require('react-native-ble-plx');
-    return true;
-  } catch {
-    return false;
-  }
-}
-
 export class BleBaglanti {
   private manager: BleManager | null = null;
   private taramaAcik = false;
   private durumAboneligi: Subscription | null = null;
+  private btDinleyiciler = new Set<(durum: BluetoothDurumu) => void>();
 
   /** Bağlı cihaz tutuluyor; olmadan "bağlı mıyız" sorusunun cevabı yok. */
   private cihaz: Device | null = null;
@@ -104,27 +92,35 @@ export class BleBaglanti {
   }
 
   /**
-   * Bluetooth durumunu dinler. BLE yoksa bir kez `'Yok'` bildirir ve biter —
-   * çağıran taraf ayrı bir "destekleniyor mu" sorgusu yapmak zorunda kalmaz.
+   * Bluetooth durumunu dinler. Son bilinen değeri hemen verir, sonra her değişimde bildirir.
+   * BLE yoksa `'Yok'` bildirir — çağıran ayrı bir "destekleniyor mu" sorgusu yapmaz.
+   *
+   * İLK ÇAĞRI iOS'un Bluetooth izin sorusunu gösterir. Bu yüzden yalnızca kullanıcı araca
+   * bağlanmak isteyince çağrılır, uygulama açılışında değil (`privacy.md`: izin, özelliğe
+   * gerçekten ihtiyaç duyulduğu anda istenir).
+   *
+   * Dinleyiciler bir `Set`te: eskiden tek abonelik vardı ve eşleştirme ekranı açılınca
+   * sağlayıcınınki siliniyordu; ekran kapanınca durum çipi bir daha hiç değişmiyordu.
    */
   durumuIzle(geriCagir: (durum: BluetoothDurumu) => void): () => void {
+    this.btDinleyiciler.add(geriCagir);
     const m = this.yonetici();
     if (!m) {
-      this.btDurum = 'Yok';
-      geriCagir('Yok');
-      this.aracDurumunuYayinla();
-      return () => {};
-    }
-    this.durumAboneligi?.remove();
-    this.durumAboneligi = m.onStateChange((d) => {
-      this.btDurum = d as BluetoothDurumu;
+      this.btDurumunuYaz('Yok');
+    } else if (this.durumAboneligi) {
       geriCagir(this.btDurum);
-      this.aracDurumunuYayinla();
-    }, true);
+    } else {
+      this.durumAboneligi = m.onStateChange((d) => this.btDurumunuYaz(d as BluetoothDurumu), true);
+    }
     return () => {
-      this.durumAboneligi?.remove();
-      this.durumAboneligi = null;
+      this.btDinleyiciler.delete(geriCagir);
     };
+  }
+
+  private btDurumunuYaz(durum: BluetoothDurumu): void {
+    this.btDurum = durum;
+    for (const dinleyici of this.btDinleyiciler) dinleyici(durum);
+    this.aracDurumunuYayinla();
   }
 
   /**
@@ -134,7 +130,7 @@ export class BleBaglanti {
   taramayaBasla(bulundu: (cihaz: BulunanCihaz) => void, hata: (mesaj: string) => void): void {
     const m = this.yonetici();
     if (!m) {
-      hata('Bu yapıda BLE yok. Araç bağlantısı için development build gerekir.');
+      hata('Bu uygulama sürümünde Bluetooth bağlantısı yok.');
       return;
     }
     if (this.taramaAcik) return;
@@ -166,7 +162,7 @@ export class BleBaglanti {
    */
   async baglan(cihazId: string): Promise<Device> {
     const m = this.yonetici();
-    if (!m) throw new Error('Bu yapıda BLE yok.');
+    if (!m) throw new Error('BLE modülü yüklenemedi.');
     this.taramayiDurdur();
     this.baglaniyor = true;
     this.aracDurumunuYayinla();
@@ -190,17 +186,16 @@ export class BleBaglanti {
     }
   }
 
-  async kes(cihazId: string): Promise<void> {
-    const m = this.manager;
-    if (m && (await m.isDeviceConnected(cihazId))) {
-      await m.cancelDeviceConnection(cihazId);
-    }
-    if (this.cihaz?.id === cihazId) {
-      this.cihaz = null;
-      this.kopmaAboneligi?.remove();
-      this.kopmaAboneligi = null;
-      this.aracDurumunuYayinla();
-    }
+  /** Araçla bağlantıyı keser. Eşleşme kaydı iOS'ta ve kartta kalır. */
+  async kes(): Promise<void> {
+    const cihaz = this.cihaz;
+    if (!cihaz) return;
+    this.cihaz = null;
+    this.kopmaAboneligi?.remove();
+    this.kopmaAboneligi = null;
+    this.aracDurumunuYayinla();
+    // Kart zaten uzaklaştıysa iptal çağrısı hata verir; sonuç aynıdır.
+    await this.manager?.cancelDeviceConnection(cihaz.id).catch(() => undefined);
   }
 
   /** Şu andaki araç bağlantısı durumu. */
@@ -208,10 +203,10 @@ export class BleBaglanti {
     if (this.btDurum === 'Yok' || this.btDurum === 'Unsupported') return 'yok';
     if (this.cihaz) return 'bagli';
     if (this.baglaniyor) return 'baglaniyor';
-    if (this.btDurum === 'PoweredOn') return 'bagli-degil';
-    if (this.btDurum === 'PoweredOff' || this.btDurum === 'Unauthorized') return 'kapali';
-    // 'Unknown' ve 'Resetting': henüz bilmiyoruz. Bunu "kapalı" diye göstermek yanlış olur.
-    return 'bilinmiyor';
+    if (this.btDurum === 'PoweredOff') return 'kapali';
+    if (this.btDurum === 'Unauthorized') return 'izin-yok';
+    // 'Unknown' ve 'Resetting' de buraya düşer: radyo bilinmese de bağlı cihaz yoktur.
+    return 'bagli-degil';
   }
 
   /**
@@ -239,6 +234,7 @@ export class BleBaglanti {
     this.kopmaAboneligi?.remove();
     this.kopmaAboneligi = null;
     this.cihaz = null;
+    this.btDinleyiciler.clear();
     this.manager?.destroy();
     this.manager = null;
     this.aracDurumunuYayinla();

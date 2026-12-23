@@ -1,110 +1,58 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet } from 'react-native';
 
 import { AracSegmentKontrolu } from '@/components/nav/arac-segmenti';
-import { Card, RuleBox, SectionLabel } from '@/components/ui/card';
-import { Pill, UnverifiedBadge } from '@/components/ui/pill';
-import { useTheme } from '@/theme/theme-provider';
-import { FONTS, RADIUS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+import { Ayrinti } from '@/components/ui/bilgi';
+import { Card, Grup } from '@/components/ui/card';
+import { Ikon } from '@/components/ui/ikon';
+import { Metin } from '@/components/ui/metin';
+import { DataRow, MetinRow } from '@/components/ui/row';
+import { Sayfa } from '@/components/ui/sayfa';
+import { SPACING } from '@/theme/tokens';
 
 /**
- * Konum — SIM808 GPS (3. faz).
+ * Araç konumu.
  *
- * Konum geçmişi hassas veridir: saklama süresi sınırlı, panelde maskelenir, dışa aktarım
- * denetim kaydına yazılır (CLAUDE.md §3.2). Bu ekran koordinat göstermez; gerçek harita
- * karosu da yoktur.
+ * Eskiden boş bir haritanın ortasında bir araç noktası duruyordu; konum biliniyormuş gibi
+ * okunuyordu. Konum gelene kadar harita da nokta da çizilmez.
+ *
+ * Konum geçmişi hassas veridir (CLAUDE.md §3.2).
  */
 export default function KonumEkrani() {
-  const { colors } = useTheme();
-
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[styles.page, { backgroundColor: colors.bg }]}>
+    <Sayfa>
       <AracSegmentKontrolu aktif="konum" />
 
-      <View style={styles.cipler}>
-        <Pill dotColor={colors.dim}>3. faz</Pill>
-        <Pill dotColor={colors.warn} veri>GPRS · SMS yedek</Pill>
-      </View>
-
-      {/* Şematik alan — gerçek harita katmanı bilerek yok; koordinat da gösterilmiyor. */}
-      <View style={[styles.haritaAlani, { backgroundColor: colors.surface, borderColor: colors.line }]}>
-        <View style={[styles.aracNokta, { backgroundColor: colors.accent, borderColor: colors.bg }]} />
-        <View style={[styles.dogrulukHalka, { borderColor: colors.accent }]} />
-        <Text style={[styles.haritaNot, { color: colors.dim }]} maxFontSizeMultiplier={1.6}>
-          ŞEMATİK — GERÇEK HARİTA KAROSU YOK · KOORDİNAT GÖSTERİLMEZ
-        </Text>
-      </View>
-
-      <Card>
-        <SectionLabel>SON SABİTLEME</SectionLabel>
-        {[
-          { etiket: 'Zaman', deger: '··:··' },
-          { etiket: 'Doğruluk', deger: '— m' },
-          { etiket: 'Uydu', deger: '—' },
-          { etiket: 'Hız', deger: '— km/s' },
-          { etiket: 'Kaynak', deger: '—' },
-        ].map((s) => (
-          <View key={s.etiket} style={styles.satir}>
-            <Text style={[styles.etiket, { color: colors.muted }]} maxFontSizeMultiplier={1.6}>
-              {s.etiket}
-            </Text>
-            <Text style={[styles.deger, { color: colors.text }]} maxFontSizeMultiplier={1.6}>
-              {s.deger}
-            </Text>
-          </View>
-        ))}
-        <UnverifiedBadge>MODÜL TAKILINCA GELECEK</UnverifiedBadge>
+      <Card style={styles.bos}>
+        <Ikon ad="location.slash" boyut={36} renk="muted" />
+        <Metin tur="altBaslik" accessibilityRole="header" style={styles.ortali}>
+          Konum bilinmiyor
+        </Metin>
+        <Metin renk="muted" style={styles.ortali}>
+          Konum modülü ve SIM kart araca takılınca aracın yeri burada haritada görünecek.
+        </Metin>
       </Card>
 
-      <Card>
-        <SectionLabel>VERİ SAKLAMA</SectionLabel>
-        <Text style={[styles.govde, { color: colors.text }]} maxFontSizeMultiplier={2}>
-          Konum kayıtları sınırlı süre tutulur, panelde maskeli gösterilir ve her dışa
-          aktarım denetim kaydına yazılır. Kayıtları cihaz doğrudan yazmaz: payload AES-GCM
-          ile şifrelenip Edge Function’a gider, fonksiyon doğrulayıp yazar.
-        </Text>
-      </Card>
+      <Grup baslik="Son konum">
+        <DataRow etiket="Zaman" deger={null} />
+        <DataRow etiket="Hız" deger={null} />
+        <DataRow etiket="Doğruluk" deger={null} />
+      </Grup>
 
-      <RuleBox title="SIM808 2G-ONLY — TARİHLİ ÖMÜR">
-        Şebekede 2G kapalıysa veri, SMS ve arama çalışmaz; GPS sabitleme alsa bile veriyi
-        taşıyamaz. Sözleşmelerdeki kapanış son tarihi 30 Nisan 2029 — engel değil, tarihli
-        bir ömür. Modül firmware’de tek bir soyutlama katmanının ardında durur ve o gün LTE Cat-1
-        ile değiştirilir. Operatör daha erken kapatabilir, teyit alınır.
-      </RuleBox>
-    </ScrollView>
+      <Grup baslik="Gizlilik">
+        <MetinRow>Konumu yalnızca aracın sahibi görebilir. Misafir telefonlar göremez.</MetinRow>
+        <MetinRow>Konum, araçtan çıkmadan önce şifrelenir.</MetinRow>
+      </Grup>
+
+      <Ayrinti>
+        Konum, SIM808 modülüyle 2G üzerinden gönderilecek. Sunucu yalnızca doğrulayabildiği kaydı
+        kabul eder. Türkiye’de 2G’nin kapanması için bildirilen son tarih 30 Nisan 2029; operatör
+        daha erken kapatabilir. O zaman modül 4G’li bir modülle değiştirilecek.
+      </Ayrinti>
+    </Sayfa>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, padding: SPACING.lg, gap: SPACING.lg },
-  cipler: { flexDirection: 'row', gap: SPACING.sm, flexWrap: 'wrap' },
-  haritaAlani: {
-    height: 220,
-    borderRadius: RADIUS.lg,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  aracNokta: { width: 14, height: 14, borderRadius: RADIUS.pill, borderWidth: 2, zIndex: 1 },
-  dogrulukHalka: {
-    position: 'absolute',
-    width: 86,
-    height: 86,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    opacity: 0.5,
-  },
-  haritaNot: {
-    position: 'absolute',
-    bottom: SPACING.md,
-    ...FONTS.mono,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textAlign: 'center',
-    paddingHorizontal: SPACING.md,
-  },
-  satir: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, minHeight: 28 },
-  etiket: { flex: 1, ...FONTS.body, fontSize: TYPE_SCALE.label },
-  deger: { ...FONTS.mono, fontSize: TYPE_SCALE.caption },
-  govde: { ...FONTS.body, fontSize: TYPE_SCALE.label, lineHeight: 20 },
+  bos: { alignItems: 'center', paddingVertical: SPACING.xxl },
+  ortali: { textAlign: 'center' },
 });

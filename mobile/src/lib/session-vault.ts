@@ -1,4 +1,9 @@
-import type { Session } from '@supabase/supabase-js';
+import {
+  isAuthRefreshDiscardedError,
+  isAuthRetryableFetchError,
+  type AuthError,
+  type Session,
+} from '@supabase/supabase-js';
 
 import {
   KEYS,
@@ -22,34 +27,84 @@ import { sessionMemory, supabase } from './supabase';
 
 export type UnlockResult =
   | { kind: 'ok'; session: Session }
-  /** Korumalı girdi yok — kullanıcı hiç giriş yapmamış veya çıkış yapmış. */
-  | { kind: 'giris-gerekli' }
   /** Kullanıcı Face ID'yi iptal etti veya doğrulama başarısız oldu. */
   | { kind: 'iptal' }
   /**
-   * Girdi okundu ama sunucu reddetti: refresh token süresi dolmuş, iptal edilmiş
-   * veya kayıtlı yüz seti değiştiği için (`biometryCurrentSet`) girdi geçersiz olmuş.
+   * Kilit açıldı ama sunucuya ulaşılamadı. Anahtar **yerinde durur**: internet yokken
+   * uygulamayı açmak oturumu silmemelidir. Araç bağlantısı zaten internet istemez.
    */
-  | {
-      kind: 'yeniden-giris';
-      /**
-       * Ham SDK mesajı — **yalnızca geliştirici günlüğü için**. Ekrana basılmaz: İngilizce
-       * gelir ve kullanıcıya ne yapacağını söylemez (bkz. `lib/hata-metni.ts`).
-       */
-      sebep: string;
-    };
+  | { kind: 'baglanti-yok' }
+  /**
+   * Saklanan anahtar artık işe yaramıyor: sunucu reddetti ya da kayıtlı yüz seti
+   * değiştiği için (`biometryCurrentSet`) iOS girdiyi geçersiz kıldı.
+   */
+  | { kind: 'yeniden-giris' };
 
 const PROMPT = 'PQ35 Ambient uygulamasını aç';
 
 /**
+ * Sunucudan yanıt için beklenen en uzun süre.
+ *
+ * `auth-js` bağlantı hatasında yenilemeyi 30 saniyeye kadar kendi içinde tekrarlar; kilit
+ * ekranında o kadar beklemek uygulamanın donduğunu düşündürür.
+ */
+const YANIT_SURESI_MS = 8_000;
+
+/** Kilit açıldı ama sunucuya ulaşılamadı: yeniden denemek için bellekte tutulur. */
+let bekleyenAnahtar: string | null = null;
+
+/** Oturum bu cihazda saklanıyor mu? Yenilenen anahtar ancak o zaman yazılır. */
+let saklaniyor = false;
+
+/** Yazmalar sırayla yapılır: sil-sonra-ekle iki kez iç içe geçerse girdi kaybolur. */
+let yazmaSirasi: Promise<unknown> = Promise.resolve();
+
+function sirayaKoy<T>(is: () => Promise<T>): Promise<T> {
+  const sonuc = yazmaSirasi.then(is, is);
+  yazmaSirasi = sonuc.catch(() => undefined);
+  return sonuc;
+}
+
+/**
  * Girişten hemen sonra çağrılır. Korumalı girdiyi ilk kez yazar.
  * Yeni girdi eklemek Face ID sormaz (bkz. secure-keychain.ts).
+ *
+ * Kayıtlı biyometrisi olmayan cihazda korumalı girdi **oluşturulamaz**. Bu bir giriş
+ * hatası değildir: oturum bu açılış için geçerlidir, yalnızca saklanmaz. Eskiden hata
+ * yukarı taşınıyor ve başarılı bir Apple girişi "tamamlanamadı" diye bitiyordu.
+ *
+ * @returns Oturum saklandı mı?
  */
-export async function rememberSession(session: Session, email: string | undefined): Promise<void> {
-  await writeProtected(KEYS.refreshToken, session.refresh_token);
-  await writePlain(KEYS.hasSession, '1');
-  if (email) {
-    await writePlain(KEYS.lastEmail, email);
+export async function rememberSession(
+  session: Session,
+  email: string | undefined
+): Promise<boolean> {
+  if (email) await writePlain(KEYS.lastEmail, email);
+  try {
+    await sirayaKoy(() => writeProtected(KEYS.refreshToken, session.refresh_token));
+    await writePlain(KEYS.hasSession, '1');
+    saklaniyor = true;
+  } catch (hata) {
+    if (__DEV__) console.warn('[kasa] oturum saklanamadı:', hata);
+    await deleteKey(KEYS.hasSession);
+    saklaniyor = false;
+  }
+  return saklaniyor;
+}
+
+/**
+ * Supabase anahtarı arka planda yenilediğinde çağrılır.
+ *
+ * Yenileme refresh token'ı **döndürür**: eskisi sunucuda geçersiz olur. Yeni değer
+ * saklanmazsa bir sonraki açılışta Keychain'den ölü bir anahtar okunur ve kullanıcı
+ * sebepsiz yere yeniden giriş yapmak zorunda kalır.
+ */
+export async function yenilenenAnahtariSakla(session: Session): Promise<void> {
+  if (!saklaniyor) return;
+  try {
+    await sirayaKoy(() => writeProtected(KEYS.refreshToken, session.refresh_token));
+  } catch (hata) {
+    if (__DEV__) console.warn('[kasa] yenilenen anahtar saklanamadı:', hata);
   }
 }
 
@@ -61,60 +116,94 @@ export async function hasStoredSession(): Promise<boolean> {
   return (await readPlain(KEYS.hasSession)) === '1';
 }
 
-/**
- * Açılışta çağrılır. Face ID sorar, oturumu kurar.
- *
- * Başarılı yenilemeden sonra refresh token döndüğü için korumalı girdi **hemen** yeni
- * değerle yazılır; eskisi sunucuda artık geçersizdir.
- */
+/** Açılışta çağrılır. Face ID sorar, oturumu kurar. */
 export async function unlock(): Promise<UnlockResult> {
   let stored: string | null;
   try {
     stored = await readProtected(KEYS.refreshToken, PROMPT);
   } catch {
-    // Face ID iptal edildi, başarısız oldu veya girdi biyometri değişimiyle geçersizleşti.
+    // Face ID iptal edildi, başarısız oldu veya bu uygulama için kapalı.
     return { kind: 'iptal' };
   }
 
   if (!stored) {
-    return { kind: 'giris-gerekli' };
-  }
-
-  const { data, error } = await supabase.auth.refreshSession({ refresh_token: stored });
-
-  if (error || !data.session) {
+    // İşaret var, girdi yok: yüz/parmak kaydı değişince iOS girdiyi geçersiz kılar.
+    // İşaret de silinir; yoksa her açılışta açılamayan bir kilit ekranı gösterilirdi.
     await forget();
-    return { kind: 'yeniden-giris', sebep: error?.message ?? 'Oturum yenilenemedi.' };
+    return { kind: 'yeniden-giris' };
   }
 
-  await writeProtected(KEYS.refreshToken, data.session.refresh_token);
-  return { kind: 'ok', session: data.session };
+  return yenile(stored);
+}
+
+/** Kilit açıkken bağlantıyı yeniden dener. Face ID sormaz, çünkü anahtar zaten açıldı. */
+export async function yenidenDene(): Promise<UnlockResult> {
+  return bekleyenAnahtar === null ? { kind: 'iptal' } : yenile(bekleyenAnahtar);
+}
+
+async function yenile(anahtar: string): Promise<UnlockResult> {
+  bekleyenAnahtar = anahtar;
+  // Yanıt süre aşımından sonra da gelebilir; o durumda yeni anahtarı
+  // `yenilenenAnahtariSakla` yazar (AuthProvider, TOKEN_REFRESHED).
+  saklaniyor = true;
+
+  const yanit = await Promise.race([
+    supabase.auth.refreshSession({ refresh_token: anahtar }).catch(() => null),
+    new Promise<null>((bitir) => setTimeout(() => bitir(null), YANIT_SURESI_MS)),
+  ]);
+
+  if (yanit === null) return { kind: 'baglanti-yok' };
+
+  const { data, error } = yanit;
+  if (data.session) {
+    bekleyenAnahtar = null;
+    await yenilenenAnahtariSakla(data.session);
+    return { kind: 'ok', session: data.session };
+  }
+  if (error && gecici(error)) return { kind: 'baglanti-yok' };
+
+  if (__DEV__) console.warn('[kasa] anahtar reddedildi:', error?.message);
+  await forget();
+  return { kind: 'yeniden-giris' };
 }
 
 /**
- * Uygulama arka plana alınınca çağrılır.
- * Belleği siler; Keychain girdisi yerinde kalır, bir sonraki açılışta Face ID ile açılır.
+ * Hata anahtardan mı kaynaklanıyor, yoksa bağlantıdan mı?
  *
- * Bu davranış kapatılamaz: uygulama kilidi tek kapı olduğu için zorunludur (CLAUDE.md §7.1).
+ * Ayrım önemli: eskiden **her** hatada kayıtlı oturum siliniyordu, yani uygulamayı
+ * tünelde ya da uçak modunda açmak kullanıcıyı çıkışa atıyordu.
+ */
+function gecici(hata: AuthError): boolean {
+  if (isAuthRetryableFetchError(hata) || isAuthRefreshDiscardedError(hata)) return true;
+  const durum = hata.status ?? 0;
+  return durum === 0 || durum === 429 || durum >= 500;
+}
+
+/**
+ * Uygulama kilitlenince çağrılır.
+ * Belleği siler; Keychain girdisi yerinde kalır, bir sonraki açılışta Face ID ile açılır.
  */
 export function lock(): void {
+  bekleyenAnahtar = null;
   sessionMemory.clear();
 }
 
 /** Çıkış. Korumalı girdi silinir; bir daha Face ID ile açılacak bir şey kalmaz. */
 export async function forget(): Promise<void> {
-  sessionMemory.clear();
-  await deleteKey(KEYS.refreshToken);
+  saklaniyor = false;
+  lock();
+  await sirayaKoy(() => deleteKey(KEYS.refreshToken));
   await deleteKey(KEYS.hasSession);
 }
 
-/** Kilit ekranında maskeli göstermek için — kimlik kanıtı değildir, yalnızca görsel ipucu. */
-export async function lastEmail(): Promise<string | null> {
-  return readPlain(KEYS.lastEmail);
+/** Kilit ekranındaki ipucu: `o···@···.com`. Tam adres ekrana hiç yazılmaz. */
+export async function maskeliEposta(): Promise<string | null> {
+  const eposta = await readPlain(KEYS.lastEmail);
+  return eposta ? epostayiMaskele(eposta) : null;
 }
 
-/** `ovur@icloud.com` → `o···@···.com`. Kilit ekranı tam adresi asla göstermez. */
-export function maskEmail(email: string): string {
+/** Ekranda tam adres yerine: `o···@···.com`. */
+export function epostayiMaskele(email: string): string {
   const [user = '', domain = ''] = email.split('@');
   const tld = domain.includes('.') ? domain.slice(domain.lastIndexOf('.')) : '';
   return `${user.slice(0, 1)}···@···${tld}`;

@@ -1,5 +1,5 @@
 import { Pressable } from 'react-native';
-import { Link } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
 
 import { useTheme } from '@/theme/theme-provider';
@@ -22,15 +22,15 @@ import { HIT_SIZE } from '@/theme/tokens';
  */
 export function IletisimDugmesi() {
   const { colors } = useTheme();
+  const router = useRouter();
   return (
-    <Link href="/arac/iletisim" asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="İletişim: ara ve mesaj"
-        hitSlop={(HIT_SIZE - 22) / 2}
-        style={({ pressed }) => ({ opacity: pressed ? 0.4 : 1 })}>
-        <SymbolView name="phone" size={22} tintColor={colors.accent} fallback={null} />
-      </Pressable>
-    </Link>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel="İletişim: ara ve mesaj"
+      hitSlop={(HIT_SIZE - 22) / 2}
+      onPress={() => router.push('/arac/iletisim')}
+      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
+      <SymbolView name="phone" size={22} tintColor={colors.accent} fallback={null} />
+    </Pressable>
   );
 }

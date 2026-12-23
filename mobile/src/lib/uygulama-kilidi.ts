@@ -1,6 +1,6 @@
 import * as LocalAuthentication from 'expo-local-authentication';
 
-import { kilitYetenegi, type KilitYetenegi } from './biyometri';
+import type { KilitYetenegi } from './biyometri';
 import { deleteKey, KEYS, readPlain, writePlain } from './secure-keychain';
 
 /**
@@ -59,27 +59,28 @@ export type KilitSonucu =
   | { kind: 'ok' }
   /** Kullanıcı vazgeçti veya doğrulama başarısız. Hata değil, tekrar denenebilir. */
   | { kind: 'iptal' }
-  /** Cihazda kullanılabilir bir kilit yok; kilit kendiliğinden kapatılır. */
-  | { kind: 'yetenek-yok'; yetenek: KilitYetenegi };
+  /** Cihazda parola bile yok: doğrulanacak bir şey yok. */
+  | { kind: 'yetenek-yok' };
 
 /**
- * Biyometrik doğrulama.
+ * Cihaz sahibini doğrular: Face ID / Touch ID, olmazsa cihaz parolası.
  *
  * `disableDeviceFallback: false` bilerek: bu kilit bir Keychain girdisine bağlı olmadığı
  * için cihaz parolasına düşmek güvenli ve erişilebilirlik açısından gerekli. (Oturum
  * kilidinde bu mümkün değildir; orası `.biometryCurrentSet` ile bağlıdır.)
+ *
+ * `yetenek-yok` yalnızca **parolası olmayan** cihazda döner. Face ID izni kapalı olan ya
+ * da yüz kaydı olmayan bir telefonda parola sorulur; kilit sessizce açılmaz.
  */
-export async function kilidiDogrula(): Promise<KilitSonucu> {
-  const yetenek = await kilitYetenegi();
-  if (yetenek.tur === 'yok') {
-    return { kind: 'yetenek-yok', yetenek };
-  }
+export async function kilidiDogrula(yetenek: KilitYetenegi): Promise<KilitSonucu> {
+  if (yetenek.tur === 'yok') return { kind: 'yetenek-yok' };
 
   const sonuc = await LocalAuthentication.authenticateAsync({
-    promptMessage: `${yetenek.ad} ile aç`,
+    promptMessage: 'PQ35 Ambient uygulamasını aç',
     cancelLabel: 'Vazgeç',
     disableDeviceFallback: false,
   });
 
-  return sonuc.success ? { kind: 'ok' } : { kind: 'iptal' };
+  if (sonuc.success) return { kind: 'ok' };
+  return sonuc.error === 'passcode_not_set' ? { kind: 'yetenek-yok' } : { kind: 'iptal' };
 }

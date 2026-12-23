@@ -1,9 +1,10 @@
 import { useEffect } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { Redirect, usePathname } from 'expo-router';
 
+import { Metin } from '@/components/ui/metin';
 import { useTheme } from '@/theme/theme-provider';
-import { FONTS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+import { SPACING } from '@/theme/tokens';
 
 /**
  * Eşleşmeyen yol — EMNİYET AĞI.
@@ -15,10 +16,9 @@ import { FONTS, SPACING, TYPE_SCALE } from '@/theme/tokens';
  *
  * Kök rota `app/index.tsx` ile geri geldi. Bu dosya ise **bir daha kilitlenmemesi** için:
  * hangi sebeple olursa olsun (eski bir derin bağlantı, silinmiş bir ekran, yazım hatası)
- * eşleşmeyen her yol sessizce sekmelere dönüyor.
+ * eşleşmeyen her yol sessizce köke dönüyor; kök, kimlik durumuna göre doğru ekranı açar.
  *
- * Yol geliştirme sırasında görünür kalıyor, çünkü orada bilmek isteriz; kullanıcı
- * sürümünde yalnızca kısa bir geçiş ekranı görünür.
+ * Yol geliştirme konsoluna yazılır; ekranda yalnızca kısa bir geçiş görünür.
  */
 export default function Bulunamadi() {
   const { colors } = useTheme();
@@ -31,21 +31,12 @@ export default function Bulunamadi() {
   return (
     <View style={[styles.kap, { backgroundColor: colors.bg }]}>
       <ActivityIndicator color={colors.accent} />
-      <Text style={[styles.metin, { color: colors.dim }]} maxFontSizeMultiplier={1.6}>
-        Açılıyor…
-      </Text>
-      {__DEV__ ? (
-        <Text style={[styles.yol, { color: colors.muted }]} maxFontSizeMultiplier={1.4}>
-          eşleşmeyen yol: {pathname}
-        </Text>
-      ) : null}
-      <Redirect href="/(tabs)/bolgeler" />
+      <Metin tur="yardimci">Açılıyor…</Metin>
+      <Redirect href="/" />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   kap: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: SPACING.sm },
-  metin: { ...FONTS.body, fontSize: TYPE_SCALE.label },
-  yol: { ...FONTS.mono, fontSize: TYPE_SCALE.micro },
 });

@@ -1,5 +1,6 @@
 import { NativeTabs, NativeTabTrigger } from 'expo-router/unstable-native-tabs';
 
+import { useAuth } from '@/state/auth-context';
 import { useTheme } from '@/theme/theme-provider';
 
 /**
@@ -29,6 +30,11 @@ import { useTheme } from '@/theme/theme-provider';
  */
 export default function TabsLayout() {
   const { colors } = useTheme();
+  const { durum } = useAuth();
+
+  // Kilitliyken içerik hiç çizilmez. Yönlendirme bir sonraki karede olur; o kareye bir
+  // derin bağlantı denk gelirse araç ekranları kilidin önünde görünürdü.
+  if (durum.ad !== 'acik' && durum.ad !== 'cevrimdisi') return null;
 
   return (
     <NativeTabs tintColor={colors.accent} minimizeBehavior="onScrollDown">

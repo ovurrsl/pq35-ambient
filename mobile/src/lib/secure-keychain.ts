@@ -83,4 +83,11 @@ export const KEYS = {
   uygulamaKilidi: 'pq35.kilit.acik',
   /** Korumasız: hesapsız kullanım seçildi mi? Her açılışta giriş ekranı çıkmasın diye. */
   cevrimdisi: 'pq35.cevrimdisi',
+  /** Korumasız: bölge, olay ve sahne seçimleri (`state/ambiyans-context.tsx`). */
+  ambiyans: 'pq35.ambiyans',
+  /**
+   * Korumasız işaret: kullanıcı eşleştirme ekranını en az bir kez açtı mı?
+   * Bluetooth izni ancak o zaman anlam taşır; ilk açılışta sorulmaz.
+   */
+  bleKullanildi: 'pq35.ble.kullanildi',
 } as const;

@@ -1,9 +1,11 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { Stack, usePathname, useRouter } from 'expo-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { sekmeKoku, yonlendir, type SekmeYolu } from '@/lib/yonlendirme';
+import { AmbiyansProvider } from '@/state/ambiyans-context';
 import { BleProvider } from '@/state/ble-context';
 import { AuthProvider, useAuth } from '@/state/auth-context';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
@@ -15,53 +17,36 @@ const queryClient = new QueryClient({
 });
 
 /**
- * Kimlik durumuna göre yönlendirme.
- * Kilitli veya çıkış yapılmış hâlde (tabs) grubuna girilemez.
+ * Kimlik durumuna göre yönlendirme. Kararın kendisi `lib/yonlendirme.ts` tablosunda;
+ * burası yalnızca uygular.
  */
-/** Sekme ağacının kökleri. Bunların dışındaki bir yol, oturum açıkken geçerli değildir. */
-const SEKME_YOLLARI = ['/bolgeler', '/olaylar', '/arac', '/sahneler', '/ayarlar'] as const;
-
 function AuthGate() {
   const { durum } = useAuth();
   const pathname = usePathname();
   const router = useRouter();
   const { colors } = useTheme();
 
+  // Kilit açılınca ya da giriş bitince kullanıcı bıraktığı sekmeye döner.
+  const sonSekme = useRef<SekmeYolu>('/bolgeler');
+
   useEffect(() => {
-    if (durum.ad === 'baslatiliyor') return;
+    const kok = sekmeKoku(pathname);
+    if (kok) sonSekme.current = kok;
 
-    // Kimlik akışı ekranları: kilit, giris, dogrulama, eslestirme.
-    const kimlikAkisinda = pathname.startsWith('/kurulum')
-      || pathname.startsWith('/kilit')
-      || pathname.startsWith('/giris')
-      || pathname.startsWith('/dogrulama')
-      || pathname.startsWith('/eslestirme');
-
-    if (durum.ad === 'yapilandirma-gerekli') {
-      if (!pathname.startsWith('/kurulum')) router.replace('/(auth)/kurulum');
-    } else if (durum.ad === 'acik' || durum.ad === 'cevrimdisi') {
-      /**
-       * Sekmelerin DIŞINDAKİ her yoldan sekmelere dön — yalnızca kimlik akışından değil.
-       *
-       * Eskiden koşul `if (kimlikAkisinda)` idi ve bu, `/` kaybolunca uygulamayı
-       * kilitledi: açılışta gelinen `/` ne bir sekme ne de bir kimlik ekranıydı, bu
-       * yüzden hiçbir yönlendirme tetiklenmiyor ve kullanıcı "Unmatched Route"ta
-       * kalıyordu. Artık eşleşmeyen herhangi bir yol da buraya düşüyor.
-       */
-      const sekmelerde = SEKME_YOLLARI.some((y) => pathname.startsWith(y));
-      if (!sekmelerde && !pathname.startsWith('/onay')) {
-        router.replace('/(tabs)/bolgeler');
-      }
-    } else if (durum.ad === 'kilitli' || durum.ad === 'cevrimdisi-kilitli') {
-      if (!pathname.startsWith('/kilit')) router.replace('/(auth)/kilit');
-    } else if (!kimlikAkisinda) {
-      router.replace('/(auth)/giris');
-    }
+    const hedef = yonlendir(durum.ad, pathname);
+    if (hedef === 'kilit') router.replace('/(auth)/kilit');
+    else if (hedef === 'giris') router.replace('/(auth)/giris');
+    else if (hedef === 'sekmeler') router.dismissTo(sonSekme.current);
   }, [durum, pathname, router]);
+
+  // Durum bilinmeden hiçbir ekran çizilmez: aksi hâlde kilitli bir uygulama açılırken
+  // sekmeler bir an görünüyordu. Bu sırada sistem açılış ekranı yerinde durur.
+  if (durum.ad === 'baslatiliyor') return null;
 
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Screen name="(auth)" />
+      {/* Kenardan kaydırarak kilidin arkasındaki sekmelere dönülemez. */}
+      <Stack.Screen name="(auth)" options={{ gestureEnabled: false }} />
       <Stack.Screen name="(tabs)" />
       {/*
         İki detent: grabber artık gerçekten bir şey yapıyor. Tek detent'te grabber,
@@ -100,7 +85,9 @@ export default function RootLayout() {
         <ThemeProvider>
           <AuthProvider>
             <BleProvider>
-              <Chrome />
+              <AmbiyansProvider>
+                <Chrome />
+              </AmbiyansProvider>
             </BleProvider>
           </AuthProvider>
         </ThemeProvider>

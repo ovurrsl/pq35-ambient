@@ -1,122 +1,124 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
+import * as Haptics from 'expo-haptics';
 
-import { Card, SectionLabel } from '@/components/ui/card';
-import { Pill } from '@/components/ui/pill';
-import { BleCip } from '@/components/ui/ble-cip';
-import { useTheme } from '@/theme/theme-provider';
+import { AracDurumu } from '@/components/ui/arac-durumu';
+import { Grup } from '@/components/ui/card';
+import { Ikon } from '@/components/ui/ikon';
+import { KabinOnizleme } from '@/components/ui/kabin-onizleme';
+import { Metin } from '@/components/ui/metin';
+import { EylemRow } from '@/components/ui/row';
+import { Sayfa } from '@/components/ui/sayfa';
 import {
-  FONTS,
-  HIT_SIZE,
-  RADIUS,
-  SPACING,
-  TYPE_SCALE,
-  ZONE_COLORS,
-  type ZoneId,
-} from '@/theme/tokens';
-
-interface Sahne {
-  readonly id: string;
-  readonly ad: string;
-  readonly aciklama: string;
-  /** Sahnenin belirgin renkleri — önizleme şeridinde gösterilir. */
-  readonly renkler: readonly ZoneId[];
-}
+  AYAR_NOTU,
+  SAHNE_IDS,
+  sahneIsiklari,
+  SAHNELER,
+  seciliSahne,
+  type IsikAyarlari,
+  type SahneId,
+} from '@/lib/ambiyans';
+import { useAmbiyans } from '@/state/ambiyans-context';
+import { HIT_SIZE, SPACING } from '@/theme/tokens';
 
 /**
- * Sahneler, bölge renklerinin hazır bileşimleridir.
- * Taban katmanını değiştirirler; araç olayları (kapı, sinyal) yine üstlerine biner (§5).
+ * Sahneler: bütün bölgeleri tek dokunuşla değiştiren hazır düzenler.
+ *
+ * Sahne gerçekten uygulanır: Ambiyans ekranındaki renkler ve anahtarlar da değişir.
+ * Eskiden yalnızca bu ekranda "Etkin" yazıyordu. Dokunuş kullanıcının kendi renklerini
+ * değiştirdiği için dönüş yolu da burada durur.
  */
-const SAHNELER: readonly Sahne[] = [
-  { id: 'gece', ad: 'Gece sürüşü', aciklama: 'Kısık taban, ayak altları öne çıkar', renkler: ['z3', 'z7'] },
-  { id: 'yan-yan', ad: 'Yan yana', aciklama: 'Sol mavi, sağ mor — taraflar ayrışır', renkler: ['z1', 'z2', 'z5', 'z6'] },
-  { id: 'amber', ad: 'Konsol amber', aciklama: 'Yalnızca göğüs çıtası', renkler: ['z4'] },
-  { id: 'tam', ad: 'Hepsi açık', aciklama: 'Yedi bölge, kendi renkleriyle', renkler: ['z1', 'z2', 'z3', 'z4', 'z5', 'z6', 'z7'] },
-];
-
 export default function SahnelerEkrani() {
-  const { colors } = useTheme();
-  const [aktif, setAktif] = useState<string | null>(null);
+  const { ayarlar, sahneyiUygula, isiklariGeriYukle } = useAmbiyans();
+  const secili = seciliSahne(ayarlar);
+  const [onceki, setOnceki] = useState<IsikAyarlari | null>(null);
+
+  /** Sahne hâlâ duruyorsa ve dönmek gerçekten bir şey değiştirecekse. */
+  const donulebilir =
+    onceki !== null &&
+    secili !== null &&
+    seciliSahne({ ...ayarlar, ...onceki }) !== secili;
+
+  const uygula = (id: SahneId): void => {
+    if (id === secili) return;
+    void Haptics.selectionAsync();
+    // Sahneden sahneye geçerken ilk ayar korunur; yalnızca kullanıcının kendi düzeni saklanır.
+    if (secili === null || onceki === null) setOnceki(ayarlar);
+    sahneyiUygula(id);
+  };
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={[styles.page, { backgroundColor: colors.bg }]}>
-      <Text style={[styles.altBaslik, { color: colors.dim }]} maxFontSizeMultiplier={1.6}>
-        TABAN KATMANI · OLAYLAR ÜSTÜNE BİNER
-      </Text>
+    <Sayfa>
+      <Metin renk="muted" style={styles.giris}>
+        Sahne seçince bütün bölgelerin rengi ve parlaklığı birlikte değişir. Sonra bölgeleri tek
+        tek ayarlayabilirsin.
+      </Metin>
 
-      <View style={styles.cipler}>
-        <BleCip />
-        <Pill dotColor={colors.warn} veri>LISTEN-ONLY</Pill>
+      <View accessibilityRole="radiogroup" accessibilityLabel="Sahneler">
+        <Grup>
+          {SAHNE_IDS.map((id) => (
+            <SahneSatiri key={id} id={id} secili={id === secili} onSec={() => uygula(id)} />
+          ))}
+        </Grup>
       </View>
 
-      {SAHNELER.map((s) => {
-        const seciliMi = s.id === aktif;
-        return (
-          <Pressable
-            key={s.id}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: seciliMi }}
-            accessibilityLabel={`${s.ad} sahnesini uygula`}
-            accessibilityHint={s.aciklama}
-            onPress={() => setAktif(s.id)}
-            style={({ pressed }) => [
-              styles.sahne,
-              {
-                backgroundColor: colors.surface,
-                borderColor: seciliMi ? colors.accent : colors.line,
-                opacity: pressed ? 0.75 : 1,
-              },
-            ]}>
-            <View style={styles.sahneUst}>
-              <View style={styles.sahneMetin}>
-                <Text style={[styles.sahneAd, { color: colors.text }]} maxFontSizeMultiplier={1.6}>
-                  {s.ad}
-                </Text>
-                <Text style={[styles.sahneAciklama, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-                  {s.aciklama}
-                </Text>
-              </View>
-              {seciliMi ? <Pill dotColor={colors.accent}>Etkin</Pill> : null}
-            </View>
-            <View style={styles.serit} accessibilityElementsHidden>
-              {s.renkler.map((z) => (
-                <View key={z} style={[styles.seritParca, { backgroundColor: ZONE_COLORS[z] }]} />
-              ))}
-            </View>
-          </Pressable>
-        );
-      })}
+      {donulebilir ? (
+        <Grup>
+          <EylemRow
+            ikon="arrow.uturn.backward"
+            baslik="Önceki ayarlarıma dön"
+            onPress={() => {
+              isiklariGeriYukle(onceki);
+              setOnceki(null);
+            }}
+          />
+        </Grup>
+      ) : null}
 
-      <Card>
-        <SectionLabel>NASIL ÇALIŞIR</SectionLabel>
-        <Text style={[styles.govde, { color: colors.text }]} maxFontSizeMultiplier={2}>
-          Sahne, taban katmanının rengini belirler. Taban = sahne rengi × gösterge dimmer ×
-          far durumu. Kapı, sinyal, geri vites ve redline olayları bunun üstüne biner ve
-          olay bitince taban geri gelir. Mesaj iki saniye kesilirse de tabana dönülür.
-        </Text>
-      </Card>
-    </ScrollView>
+      <AracDurumu aciklama={AYAR_NOTU} />
+    </Sayfa>
+  );
+}
+
+function SahneSatiri({
+  id,
+  secili,
+  onSec,
+}: {
+  id: SahneId;
+  secili: boolean;
+  onSec: () => void;
+}) {
+  const sahne = SAHNELER[id];
+  return (
+    <Pressable
+      accessibilityRole="radio"
+      accessibilityLabel={`${sahne.ad}. ${sahne.aciklama}`}
+      accessibilityState={{ checked: secili }}
+      onPress={onSec}
+      style={({ pressed }) => [styles.satir, pressed && styles.basili]}>
+      <KabinOnizleme isiklar={sahneIsiklari(id)} genislik={60} />
+      <View style={styles.metin}>
+        <Metin tur="vurgu">{sahne.ad}</Metin>
+        <Metin tur="yardimci">{sahne.aciklama}</Metin>
+      </View>
+      <View style={styles.isaret}>
+        {secili ? <Ikon ad="checkmark" boyut={20} /> : null}
+      </View>
+    </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, padding: SPACING.lg, paddingBottom: SPACING.xxl, gap: SPACING.md },
-  altBaslik: { ...FONTS.bodyMedium, fontSize: TYPE_SCALE.caption },
-  cipler: { flexDirection: 'row', gap: SPACING.sm, flexWrap: 'wrap' },
-  sahne: {
-    minHeight: HIT_SIZE + 26,
-    borderWidth: 1,
-    borderRadius: RADIUS.lg,
-    padding: SPACING.md,
-    gap: SPACING.sm,
+  giris: { paddingHorizontal: SPACING.lg },
+  satir: {
+    minHeight: HIT_SIZE + 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: SPACING.lg,
+    paddingVertical: SPACING.md,
   },
-  sahneUst: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm },
-  sahneMetin: { flex: 1, gap: 2 },
-  sahneAd: { ...FONTS.bodySemiBold, fontSize: TYPE_SCALE.body },
-  sahneAciklama: { ...FONTS.body, fontSize: TYPE_SCALE.caption, lineHeight: 17 },
-  serit: { flexDirection: 'row', gap: 3, height: 6 },
-  seritParca: { flex: 1, borderRadius: RADIUS.pill },
-  govde: { ...FONTS.body, fontSize: TYPE_SCALE.label, lineHeight: 20 },
+  basili: { opacity: 0.6 },
+  metin: { flex: 1, minWidth: 0, gap: 2 },
+  isaret: { width: 24, alignItems: 'center' },
 });

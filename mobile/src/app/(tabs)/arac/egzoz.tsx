@@ -1,175 +1,75 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { Card, RuleBox, SectionLabel } from '@/components/ui/card';
-import { DataRow, RowDivider, ToggleRow } from '@/components/ui/row';
-import { Pill, UnverifiedBadge } from '@/components/ui/pill';
-import { useTheme } from '@/theme/theme-provider';
-import { FONTS, RADIUS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+import { Ayrinti, Bilgi } from '@/components/ui/bilgi';
+import { Grup } from '@/components/ui/card';
+import { Dugme } from '@/components/ui/dugme';
+import { DataRow, ToggleRow } from '@/components/ui/row';
+import { Sayfa } from '@/components/ui/sayfa';
+import { SPACING } from '@/theme/tokens';
+
+const hicbirSey = (): void => {};
 
 /**
  * Varex egzoz valfi.
  *
- * Aktüatör bir servo değil, iki uçlu ters çevrilebilir bir DC motordur: yön, gerilimin
- * yönüdür. Kontrolcü tarafında H-köprüsü vardır, "aç/kapat" ise köprünün yönü + hareket
- * süresidir.
- *
- * Konum geri beslemesinin bu ünitede olup olmadığı BİLİNMİYOR. Bu yüzden arayüz valfin
- * konumunu "bilinen son komut" olarak sunar — ölçülmüş konum gibi değil. Bu farkı
- * gizlemek, olmayan bir sensörün varmış gibi davranması olurdu.
+ * Komut gönderme yazılmadığı için düğmeler kilitlidir. Eskiden dokununca ekranda "Açık"
+ * yazıyordu ama hiçbir yere bir şey gitmiyordu. Valfin konumunu bildiren bir sensör olup
+ * olmadığı da bilinmiyor, bu yüzden ekran konum değil "son komut" gösterir.
  */
-
-type ValfKomutu = 'acik' | 'kapali';
-
 export default function EgzozEkrani() {
-  const { colors } = useTheme();
-  const [komut, setKomut] = useState<ValfKomutu>('kapali');
-  const [otomatik, setOtomatik] = useState(true);
-
   return (
-    <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={[styles.page, { backgroundColor: colors.bg }]}>
-      {/*
-        "Kontak açık" bir BLE durumu DEĞİL, Komfort hattından okunacak Kl.15 durumudur ve
-        o hat henüz yok. Yeşil noktayla "açık" yazmak, olmayan bir ölçümü olgu gibi
-        sunmaktı; CLAUDE.md §12'nin kuralı burada da geçerli.
-      */}
-      <View style={styles.cipler}>
-        <Pill dotColor={colors.dim} veri>Kontak ··</Pill>
-        <Pill veri>Kl.15</Pill>
-        <UnverifiedBadge>KL.15 CAN’DAN OKUNACAK</UnverifiedBadge>
-      </View>
+    <Sayfa>
+      <Bilgi baslik="Egzoz denetleyicisi takılı değil">
+        Takılınca valfi buradan açıp kapatabileceksin. Düğmeler o zamana kadar kapalı.
+      </Bilgi>
 
-      <Card>
-        <SectionLabel>VALF</SectionLabel>
-        <View style={styles.durumSatiri}>
-          <View
-            style={[
-              styles.valfDaire,
-              { borderColor: komut === 'acik' ? colors.ok : colors.line },
-            ]}
-            accessible
-            accessibilityLabel={komut === 'acik' ? 'Valf açık' : 'Valf kapalı'}>
-            <View
-              style={[
-                styles.valfCizgi,
-                {
-                  backgroundColor: komut === 'acik' ? colors.ok : colors.dim,
-                  transform: [{ rotate: komut === 'acik' ? '0deg' : '90deg' }],
-                },
-              ]}
-            />
-          </View>
-          <View style={styles.durumMetin}>
-            <Text style={[styles.durumBaslik, { color: colors.text }]} maxFontSizeMultiplier={1.6}>
-              {komut === 'acik' ? 'Açık' : 'Kapalı'}
-            </Text>
-            <Text style={[styles.durumAlt, { color: colors.dim }]} maxFontSizeMultiplier={1.8}>
-              bilinen son komut
-            </Text>
-          </View>
-        </View>
-
+      <Grup baslik="Valf">
+        <DataRow etiket="Son komut" deger={null} yok="Yok" />
         <View style={styles.dugmeler}>
-          {(['acik', 'kapali'] as const).map((d) => {
-            const secili = komut === d;
-            return (
-              <Pressable
-                key={d}
-                accessibilityRole="button"
-                accessibilityState={{ selected: secili }}
-                onPress={() => setKomut(d)}
-                style={({ pressed }) => [
-                  styles.dugme,
-                  {
-                    backgroundColor: secili ? colors.surfaceRaised : 'transparent',
-                    borderColor: secili ? colors.text : colors.line,
-                    opacity: pressed ? 0.6 : 1,
-                  },
-                ]}>
-                <Text
-                  style={[styles.dugmeMetin, { color: secili ? colors.text : colors.muted }]}
-                  maxFontSizeMultiplier={1.6}>
-                  {d === 'acik' ? 'Aç' : 'Kapat'}
-                </Text>
-              </Pressable>
-            );
-          })}
+          <View style={styles.dugme}>
+            <Dugme baslik="Valfi aç" tur="ikincil" kilitli onPress={hicbirSey} />
+          </View>
+          <View style={styles.dugme}>
+            <Dugme baslik="Valfi kapat" tur="ikincil" kilitli onPress={hicbirSey} />
+          </View>
         </View>
-      </Card>
+      </Grup>
 
-      <RuleBox title="KONUM ÖLÇÜLMÜYOR">
-        Bu ünitede konum geri beslemesi (potansiyometre) var mı, yoksa limit anahtarı mı
-        henüz bilinmiyor. Geri besleme yoksa yarı açık konum mümkün değildir ve sistemin
-        valfin nerede olduğunu bilmesinin tek yolu hareket süresidir.
-      </RuleBox>
-
-      <Card>
-        <SectionLabel>OTOMATİK MOD</SectionLabel>
+      <Grup
+        baslik="Otomatik mod"
+        not="Sınırlar araçta denenerek belirlenecek. Valf, sınırın hemen çevresinde sürekli açılıp kapanmaz.">
         <ToggleRow
-          baslik="Otomatik mod"
-          altBaslik="Devir ve hız eşiğine göre aç-kapat"
-          deger={otomatik}
-          onDegisim={setOtomatik}
+          baslik="Valfi kendisi yönetsin"
+          altBaslik="Devir ve hız sınırına göre açar, kapatır"
+          deger={false}
+          onDegisim={hicbirSey}
+          kilitli
         />
-        <RowDivider />
-        <DataRow etiket="Devir eşiği" deger="—" sag={<UnverifiedBadge>ARAÇTA BELİRLENECEK</UnverifiedBadge>} />
-        <RowDivider />
-        <DataRow etiket="Hız eşiği" deger="—" sag={<UnverifiedBadge>ARAÇTA BELİRLENECEK</UnverifiedBadge>} />
-        <Text style={[styles.not, { color: colors.dim }]} maxFontSizeMultiplier={2}>
-          Her eşiğin bir geri dönüş payı vardır; yoksa eşik civarında sürerken valf sürekli
-          açılıp kapanır.
-        </Text>
-      </Card>
+        <DataRow etiket="Devir sınırı" deger={null} yok="Belirlenmedi" />
+        <DataRow etiket="Hız sınırı" deger={null} yok="Belirlenmedi" />
+      </Grup>
 
-      <Card>
-        <SectionLabel>TETİK KAYNAĞI</SectionLabel>
-        <DataRow etiket="Devir" deger="0x280 · 0x353" />
-        <RowDivider />
-        <DataRow etiket="Hız" deger="0x351" />
-      </Card>
+      <Bilgi ton="uyari" baslik="Valf açıkken araç daha sesli çalışır">
+        Muayene ve yerel gürültü kuralları sürücünün sorumluluğundadır.
+      </Bilgi>
 
-      <Card>
-        <SectionLabel>GÜRÜLTÜ</SectionLabel>
-        <Text style={[styles.govde, { color: colors.text }]} maxFontSizeMultiplier={2}>
-          Valf açıkken araç yüksek sesli olur. Egzoz gürültüsü muayeneye ve yerel kurallara
-          tabidir; sistem bunu bilemez, kararı sürücü verir.
-        </Text>
-      </Card>
-
-      <Text style={[styles.yetki, { color: colors.dim }]} maxFontSizeMultiplier={1.8}>
-        Egzoz kontrolü misafir yetkisinde kapalıdır.
-      </Text>
-    </ScrollView>
+      <Ayrinti>
+        Valf motoru iki yönlü bir DC motordur; konum sensörü olup olmadığı henüz bilinmiyor. Sensör
+        yoksa valf yalnızca tam açık ya da tam kapalı olabilir ve konumu hareket süresinden tahmin
+        edilir. Devir 0x280 ve 0x353, hız 0x351 adresinden okunacak; araçta doğrulanacak. Misafir
+        telefonlar egzozu yönetemez.
+      </Ayrinti>
+    </Sayfa>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, padding: SPACING.lg, gap: SPACING.lg },
-  cipler: { flexDirection: 'row', gap: SPACING.sm, flexWrap: 'wrap' },
-  durumSatiri: { flexDirection: 'row', alignItems: 'center', gap: SPACING.md },
-  valfDaire: {
-    width: 72,
-    height: 72,
-    borderRadius: RADIUS.pill,
-    borderWidth: 2,
-    alignItems: 'center',
-    justifyContent: 'center',
+  // Büyük yazı ayarında düğmeler alt alta iner.
+  dugmeler: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: SPACING.md,
+    paddingVertical: SPACING.md,
   },
-  valfCizgi: { width: 40, height: 5, borderRadius: RADIUS.pill },
-  durumMetin: { flex: 1, minWidth: 0, gap: 2 },
-  durumBaslik: { ...FONTS.display, fontSize: 22 },
-  durumAlt: { ...FONTS.body, fontSize: TYPE_SCALE.micro },
-  dugmeler: { flexDirection: 'row', gap: SPACING.sm },
-  dugme: {
-    flex: 1,
-    minHeight: 48,
-    borderRadius: RADIUS.md,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  dugmeMetin: { ...FONTS.bodySemiBold, fontSize: TYPE_SCALE.body },
-  not: { ...FONTS.body, fontSize: TYPE_SCALE.micro, lineHeight: 17 },
-  govde: { ...FONTS.body, fontSize: TYPE_SCALE.label, lineHeight: 20 },
-  yetki: { ...FONTS.body, fontSize: TYPE_SCALE.micro, textAlign: 'center' },
+  dugme: { flexGrow: 1, flexBasis: 130 },
 });

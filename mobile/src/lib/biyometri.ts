@@ -24,9 +24,14 @@ export interface KilitYetenegi {
   ad: string;
   /**
    * Korumalı Keychain girdisi oluşturulabilir mi?
-   * `false` ise oturum saklanamaz; her açılışta e-posta + şifre + TOTP gerekir.
+   * `false` ise oturum saklanamaz; her açılışta Apple ile giriş + TOTP gerekir.
    */
   saklanabilir: boolean;
+  /**
+   * Cihazda Face ID var ama kullanıcı **bu uygulama için** kapatmış.
+   * O zaman parola sorulur ve arayüz izni nereden açacağını söyler.
+   */
+  izinKapali: boolean;
 }
 
 const ADLAR: Readonly<Record<KilitTuru, string>> = {
@@ -68,39 +73,40 @@ export function kilitOznesi(yetenek: KilitYetenegi): string {
 }
 
 /**
- * "Kayıtlı yüz seti" yerine cihaza uygun ifade. Touch ID'de yüz seti yoktur.
- */
-export function kilitKaydiIfadesi(tur: KilitTuru): string {
-  return tur === 'face-id' ? 'kayıtlı yüz seti' : 'kayıtlı biyometri';
-}
-
-/**
  * Cihazda hangi kilit var? iPad'lerin çoğunda Touch ID, bazılarında Face ID bulunur;
  * hiçbiri yoksa yalnızca parola kalır.
+ *
+ * NEDEN `getEnrolledLevelAsync`: karar eskiden `hasHardwareAsync()` ile veriliyordu ve
+ * o fonksiyon iOS'ta Face ID izni kapalıyken de `false` döner (`biometryNotAvailable`).
+ * Sonuç bir **kilit atlamasıydı**: Ayarlar'dan Face ID izni kapatılınca uygulama "bu
+ * cihazda kilit yok" sanıp sormadan açılıyordu. Seviye sorgusu parolayı ayrıca gördüğü
+ * için artık yalnızca **parolası da olmayan** bir cihaz `yok` sayılıyor.
  */
 export async function kilitYetenegi(): Promise<KilitYetenegi> {
-  const [donanim, kayitli, turler, saklanabilir] = await Promise.all([
+  const [seviye, donanim, turler, saklanabilir] = await Promise.all([
+    LocalAuthentication.getEnrolledLevelAsync(),
     LocalAuthentication.hasHardwareAsync(),
-    LocalAuthentication.isEnrolledAsync(),
     LocalAuthentication.supportedAuthenticationTypesAsync(),
     canStoreProtected(),
   ]);
 
-  if (!donanim || !kayitli) {
-    // Biyometri yok ya da kurulmamış. Cihaz parolası uygulamayı korur ama
-    // Keychain girdisini biyometriyle bağlayamayız.
-    const tur: KilitTuru = donanim ? 'parola' : 'yok';
-    return { tur, ad: ADLAR[tur], saklanabilir: false };
+  if (seviye === LocalAuthentication.SecurityLevel.NONE) {
+    return { tur: 'yok', ad: ADLAR.yok, saklanabilir: false, izinKapali: false };
   }
 
-  const tur: KilitTuru =
-    turler.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION)
-      ? 'face-id'
-      : turler.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)
-        ? 'touch-id'
-        : turler.includes(LocalAuthentication.AuthenticationType.IRIS)
-          ? 'iris'
-          : 'parola';
+  const yuz = turler.includes(LocalAuthentication.AuthenticationType.FACIAL_RECOGNITION);
 
-  return { tur, ad: ADLAR[tur], saklanabilir };
+  if (seviye === LocalAuthentication.SecurityLevel.SECRET) {
+    return { tur: 'parola', ad: ADLAR.parola, saklanabilir: false, izinKapali: yuz && !donanim };
+  }
+
+  const tur: KilitTuru = yuz
+    ? 'face-id'
+    : turler.includes(LocalAuthentication.AuthenticationType.FINGERPRINT)
+      ? 'touch-id'
+      : turler.includes(LocalAuthentication.AuthenticationType.IRIS)
+        ? 'iris'
+        : 'parola';
+
+  return { tur, ad: ADLAR[tur], saklanabilir, izinKapali: false };
 }

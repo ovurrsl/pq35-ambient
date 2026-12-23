@@ -7,10 +7,12 @@ export interface AccessibilityPrefs {
   reduceTransparency: boolean;
   /** Sistem ayarı: Hareketi Azalt. Fizik tabanlı animasyonlar buna göre kısılır. */
   reduceMotion: boolean;
+  /** Sistem ayarı: Kontrastı Artır. İkincil metin ve çizgiler koyulaşır, cam çizilmez. */
+  increaseContrast: boolean;
   /**
    * Gerçek Liquid Glass çizilebilir mi?
-   * `false` ise ya iOS 26 öncesi, ya şeffaflık azaltılmış, ya da modül bu yapıda yok —
-   * her durumda opak zemin.
+   * `false` ise ya iOS 26 öncesi, ya şeffaflık azaltılmış, ya kontrast artırılmış, ya da
+   * modül bu yapıda yok — her durumda opak zemin.
    */
   glassEnabled: boolean;
 }
@@ -23,7 +25,7 @@ export interface AccessibilityPrefs {
  * değil, "bu bilgi yok" demektir ve varsayılana düşülür.
  */
 async function sistemTercihi(
-  ad: 'isReduceTransparencyEnabled' | 'isReduceMotionEnabled'
+  ad: 'isReduceTransparencyEnabled' | 'isReduceMotionEnabled' | 'isDarkerSystemColorsEnabled'
 ): Promise<boolean> {
   const fn = AccessibilityInfo[ad] as undefined | (() => Promise<boolean>);
   if (typeof fn !== 'function') return false;
@@ -36,7 +38,7 @@ async function sistemTercihi(
 
 /** Olay aboneliği de her platformda yok; yoksa sessizce atlanır. */
 function tercihiIzle(
-  olay: 'reduceTransparencyChanged' | 'reduceMotionChanged',
+  olay: 'reduceTransparencyChanged' | 'reduceMotionChanged' | 'darkerSystemColorsChanged',
   geriCagir: (v: boolean) => void
 ): () => void {
   try {
@@ -68,6 +70,7 @@ function camVarMi(): boolean {
 export function useAccessibilityPrefs(): AccessibilityPrefs {
   const [reduceTransparency, setReduceTransparency] = useState(false);
   const [reduceMotion, setReduceMotion] = useState(false);
+  const [increaseContrast, setIncreaseContrast] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -78,20 +81,26 @@ export function useAccessibilityPrefs(): AccessibilityPrefs {
     void sistemTercihi('isReduceMotionEnabled').then((v) => {
       if (alive) setReduceMotion(v);
     });
+    void sistemTercihi('isDarkerSystemColorsEnabled').then((v) => {
+      if (alive) setIncreaseContrast(v);
+    });
 
     const birakT = tercihiIzle('reduceTransparencyChanged', setReduceTransparency);
     const birakM = tercihiIzle('reduceMotionChanged', setReduceMotion);
+    const birakK = tercihiIzle('darkerSystemColorsChanged', setIncreaseContrast);
 
     return () => {
       alive = false;
       birakT();
       birakM();
+      birakK();
     };
   }, []);
 
   return {
     reduceTransparency,
     reduceMotion,
-    glassEnabled: camVarMi() && !reduceTransparency,
+    increaseContrast,
+    glassEnabled: camVarMi() && !reduceTransparency && !increaseContrast,
   };
 }

@@ -237,17 +237,30 @@ export const FONTS = {
   monoBold: { fontFamily: 'Menlo', fontWeight: '700' },
 } as const satisfies Record<string, Pick<TextStyle, 'fontFamily' | 'fontWeight'>>;
 
+/**
+ * Punto ölçeği — iOS'un kendi metin stilleriyle aynı (varsayılan ayarda).
+ *
+ * Eskiden gövde 15, açıklamalar 11–12 pt'ydi; HIG 11'i **en küçük** sınır, 17'yi varsayılan
+ * sayar (`typography.md`: iOS "Default size 17 pt, Minimum size 11 pt"). Ekrandaki
+ * metnin çoğu sınırın üstünde bile değildi.
+ *
+ * KULLANIM: doğrudan değil, `components/ui/metin.tsx` üzerinden.
+ */
 export const TYPE_SCALE = {
-  title: 26,
-  heading: 20,
-  body: 15,
-  label: 13,
-  caption: 12,
-  micro: 11,
+  display: 34, // Large Title
+  title: 28, //   Title 1
+  heading: 20, // Title 3
+  body: 17, //    Body / Headline
+  label: 15, //   Subheadline
+  caption: 13, // Footnote
+  micro: 12, //   Caption 1
 } as const;
 
 export const SPACING = { xs: 4, sm: 8, md: 12, lg: 16, xl: 22, xxl: 32 } as const;
-export const RADIUS = { sm: 8, md: 12, lg: 14, xl: 18, pill: 999 } as const;
+export const RADIUS = { sm: 8, md: 12, lg: 18, xl: 24, pill: 999 } as const;
 
 /** Apple HIG asgari dokunma hedefi. */
 export const HIT_SIZE = 44;
+
+/** iPad'de ve yatayda satırlar bundan uzun olmaz; okunması zorlaşır. */
+export const ICERIK_GENISLIGI = 680;

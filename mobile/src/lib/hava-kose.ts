@@ -11,6 +11,3 @@ export const KOSE_ADLARI: Readonly<Record<KoseId, string>> = {
   arkaSol: 'Arka sol',
   arkaSag: 'Arka sağ',
 };
-
-/** Hava sisteminin mavi kimlik rengi — bilgi taşıdığı yerde kullanılır. */
-export const HAVA_RENGI = '#6FA0FF';

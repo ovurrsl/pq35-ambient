@@ -1,142 +1,213 @@
-import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import { Link, type Href } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
+import { useRouter, type Href } from 'expo-router';
+import type { SFSymbol } from 'expo-symbols';
 
+import { useAltAlta } from '@/hooks/use-yazi-sigdirma';
 import { useTheme } from '@/theme/theme-provider';
+import { HIT_SIZE, SPACING, type ThemeColors } from '@/theme/tokens';
 
 import { Anahtar } from './anahtar';
-import { FONTS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+import { Ikon } from './ikon';
+import { Metin } from './metin';
 
-/** Dokunma hedefi 44 px'in altına inmez — bu değer bağlayıcıdır. */
-const MIN_DOKUNMA = 44;
+/**
+ * Liste satırları. `Grup` içinde kullanılır; araya çizgiyi `Grup` koyar.
+ *
+ *   NavRow    → başka ekrana gider
+ *   EylemRow  → yerinde bir iş yapar
+ *   DataRow   → okunur değer
+ *   ToggleRow → açma-kapama
+ *   MetinRow  → liste içinde düz metin ya da numaralı adım
+ */
 
-function Chevron() {
-  const { colors } = useTheme();
+function SatirMetni({
+  baslik,
+  altBaslik,
+  renk = 'text',
+}: {
+  baslik: string;
+  altBaslik?: string;
+  renk?: keyof ThemeColors;
+}) {
   return (
-    <View style={styles.chevron}>
-      <View style={[styles.chevronUst, { borderColor: colors.dim }]} />
+    <View style={styles.metin}>
+      <Metin renk={renk}>{baslik}</Metin>
+      {altBaslik ? <Metin tur="yardimci">{altBaslik}</Metin> : null}
     </View>
   );
 }
 
-/** Başka bir ekrana giden satır. */
+/**
+ * Başka bir ekrana giden satır.
+ *
+ * `<Link asChild>` bilerek kullanılmıyor: `Link` çocuğun `style`'ını nesne gibi birleştirir,
+ * `Pressable`'ın basılma stili ise bir fonksiyondur ve birleşince **boş** kalır. Satır
+ * düzenini kaybediyor, ikon, yazı ve ok alt alta düşüyordu.
+ */
 export function NavRow({
   href,
   baslik,
   altBaslik,
-  sag,
   ikon,
 }: {
   href: Href;
   baslik: string;
   altBaslik?: string;
-  sag?: ReactNode;
-  ikon?: ReactNode;
+  ikon?: SFSymbol;
 }) {
-  const { colors } = useTheme();
+  const router = useRouter();
   return (
-    <Link href={href} asChild>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={altBaslik ? `${baslik}. ${altBaslik}` : baslik}
-        style={({ pressed }) => [styles.satir, pressed && { opacity: 0.6 }]}>
-        {ikon ? <View style={styles.ikon}>{ikon}</View> : null}
-        <View style={styles.metin}>
-          <Text style={[styles.baslik, { color: colors.text }]} maxFontSizeMultiplier={1.8}>
-            {baslik}
-          </Text>
-          {altBaslik ? (
-            <Text style={[styles.alt, { color: colors.dim }]} maxFontSizeMultiplier={1.8}>
-              {altBaslik}
-            </Text>
-          ) : null}
-        </View>
-        {sag}
-        <Chevron />
-      </Pressable>
-    </Link>
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={altBaslik ? `${baslik}. ${altBaslik}` : baslik}
+      onPress={() => router.push(href)}
+      style={({ pressed }) => [styles.satir, pressed && styles.basili]}>
+      {ikon ? <Ikon ad={ikon} boyut={22} /> : null}
+      <SatirMetni baslik={baslik} altBaslik={altBaslik} />
+      <Ikon ad="chevron.right" boyut={14} renk="dim" />
+    </Pressable>
   );
 }
 
-/** Okunur değer satırı — ölçülmemiş değerler tire ile gösterilir. */
-export function DataRow({ etiket, deger, sag }: { etiket: string; deger: string; sag?: ReactNode }) {
-  const { colors } = useTheme();
-  const olculmedi = deger === '—';
+/** Dokununca yerinde bir iş yapan satır. */
+export function EylemRow({
+  baslik,
+  altBaslik,
+  onPress,
+  ikon,
+  tehlike = false,
+}: {
+  baslik: string;
+  altBaslik?: string;
+  onPress: () => void;
+  ikon?: SFSymbol;
+  tehlike?: boolean;
+}) {
+  const renk = tehlike ? 'danger' : 'accent';
   return (
-    <View style={styles.satir}>
-      <Text style={[styles.baslik, styles.metin, { color: colors.text }]} maxFontSizeMultiplier={1.8}>
-        {etiket}
-      </Text>
-      <Text
-        style={[styles.deger, { color: olculmedi ? colors.dim : colors.text }]}
-        maxFontSizeMultiplier={1.6}>
-        {deger}
-      </Text>
-      {sag}
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={altBaslik ? `${baslik}. ${altBaslik}` : baslik}
+      onPress={onPress}
+      style={({ pressed }) => [styles.satir, pressed && styles.basili]}>
+      {ikon ? <Ikon ad={ikon} boyut={22} renk={renk} /> : null}
+      <SatirMetni baslik={baslik} altBaslik={altBaslik} renk={renk} />
+    </Pressable>
+  );
+}
+
+/**
+ * Okunur değer satırı.
+ *
+ * `deger` yoksa (`null`) tire değil **söz** yazılır: ekran okuyucu "—" işaretini ya atlar
+ * ya da "uzun tire" diye okur, gören kullanıcı da bunun sıfır mı arıza mı olduğunu bilemez.
+ */
+export function DataRow({
+  etiket,
+  deger,
+  yok = 'Veri yok',
+  altBaslik,
+}: {
+  etiket: string;
+  deger: string | null;
+  yok?: string;
+  altBaslik?: string;
+}) {
+  const altAlta = useAltAlta();
+  return (
+    <View
+      accessible
+      accessibilityLabel={[`${etiket}: ${deger ?? yok}`, altBaslik].filter(Boolean).join('. ')}
+      style={[styles.satir, altAlta && styles.altAlta]}>
+      <View style={altAlta ? styles.tamEn : styles.metin}>
+        <Metin>{etiket}</Metin>
+        {altBaslik ? <Metin tur="yardimci">{altBaslik}</Metin> : null}
+      </View>
+      <Metin tur="deger" renk="muted" style={altAlta ? undefined : styles.deger}>
+        {deger ?? yok}
+      </Metin>
     </View>
   );
 }
 
-/** Açma-kapama satırı. `kilitli` verildiğinde anahtar devre dışıdır. */
+/**
+ * Açma-kapama satırı. `kilitli` verildiğinde neden kilitli olduğu `altBaslik`ta yazmalı.
+ *
+ * Ekran okuyucu satırı tek öğe olarak duyar: ad ve açıklama anahtarın kendisindedir.
+ * Eskiden anahtarın adı yoktu; VoiceOver yalnızca "anahtar, açık" diyordu.
+ */
 export function ToggleRow({
   baslik,
   altBaslik,
   deger,
   onDegisim,
   kilitli = false,
+  nokta,
+  acikRengi,
 }: {
   baslik: string;
   altBaslik?: string;
   deger: boolean;
   onDegisim: (yeni: boolean) => void;
   kilitli?: boolean;
+  /** Solda küçük renk noktası: bölge ya da olay kimliği. */
+  nokta?: string;
+  acikRengi?: string;
 }) {
-  const { colors } = useTheme();
   return (
     <View style={styles.satir}>
-      <View style={styles.metin}>
-        <Text
-          style={[styles.baslik, { color: kilitli ? colors.muted : colors.text }]}
-          maxFontSizeMultiplier={1.8}>
-          {baslik}
-        </Text>
-        {altBaslik ? (
-          <Text style={[styles.alt, { color: colors.dim }]} maxFontSizeMultiplier={1.8}>
-            {altBaslik}
-          </Text>
-        ) : null}
+      {nokta ? <View style={[styles.nokta, { backgroundColor: nokta }]} /> : null}
+      <View
+        style={styles.metin}
+        accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants">
+        <Metin renk={kilitli ? 'muted' : 'text'}>{baslik}</Metin>
+        {altBaslik ? <Metin tur="yardimci">{altBaslik}</Metin> : null}
       </View>
-      <Anahtar deger={deger} onDegisim={onDegisim} kilitli={kilitli} />
+      <Anahtar
+        erisimEtiketi={baslik}
+        erisimIpucu={altBaslik}
+        deger={deger}
+        onDegisim={onDegisim}
+        kilitli={kilitli}
+        acikRengi={acikRengi}
+      />
     </View>
   );
 }
 
-/** Satırları ayıran ince çizgi. */
+/** Liste içinde düz metin; `no` verilirse numaralı adım. */
+export function MetinRow({ children, no, kod = false }: { children: string; no?: number; kod?: boolean }) {
+  return (
+    <View accessible accessibilityLabel={no ? `${no}. ${children}` : children} style={styles.satirUst}>
+      {no ? <Metin renk="muted">{`${no}.`}</Metin> : null}
+      <Metin tur={kod ? 'kod' : 'govde'} renk="text" style={styles.metin}>
+        {children}
+      </Metin>
+    </View>
+  );
+}
+
+/** Satırları ayıran ince çizgi. `Grup` kendisi koyar. */
 export function RowDivider() {
   const { colors } = useTheme();
-  return <View style={[styles.ayrac, { backgroundColor: colors.line }]} />;
+  return <View style={[styles.cizgi, { backgroundColor: colors.line }]} />;
 }
 
 const styles = StyleSheet.create({
   satir: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: SPACING.sm,
-    minHeight: MIN_DOKUNMA,
-    paddingVertical: 4,
+    gap: SPACING.md,
+    minHeight: HIT_SIZE + 6,
+    paddingVertical: SPACING.md,
   },
-  metin: { flex: 1, minWidth: 0, gap: 1 },
-  ikon: { width: 22, alignItems: 'center' },
-  baslik: { ...FONTS.body, fontSize: TYPE_SCALE.body },
-  alt: { ...FONTS.body, fontSize: TYPE_SCALE.micro, lineHeight: 15 },
-  deger: { ...FONTS.mono, fontSize: TYPE_SCALE.body },
-  ayrac: { height: StyleSheet.hairlineWidth, marginLeft: 0 },
-  chevron: { width: 12, alignItems: 'center', justifyContent: 'center' },
-  chevronUst: {
-    width: 8,
-    height: 8,
-    borderTopWidth: 2,
-    borderRightWidth: 2,
-    transform: [{ rotate: '45deg' }],
-  },
+  satirUst: { flexDirection: 'row', gap: SPACING.md, paddingVertical: SPACING.md },
+  altAlta: { flexDirection: 'column', alignItems: 'flex-start', gap: 2 },
+  tamEn: { alignSelf: 'stretch', gap: 2 },
+  deger: { maxWidth: '50%', textAlign: 'right' },
+  basili: { opacity: 0.6 },
+  metin: { flex: 1, minWidth: 0, gap: 2 },
+  nokta: { width: 12, height: 12, borderRadius: 6 },
+  cizgi: { height: StyleSheet.hairlineWidth, marginLeft: SPACING.lg },
 });

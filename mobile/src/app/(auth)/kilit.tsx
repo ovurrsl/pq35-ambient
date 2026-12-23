@@ -1,274 +1,173 @@
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { SymbolView } from 'expo-symbols';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Linking, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
-import { Card, RuleBox, SectionLabel } from '@/components/ui/card';
-import { Pill, UnverifiedBadge } from '@/components/ui/pill';
+import { Ayrinti, Bilgi } from '@/components/ui/bilgi';
+import { Dugme } from '@/components/ui/dugme';
+import { Ikon } from '@/components/ui/ikon';
+import { Metin } from '@/components/ui/metin';
+import { Sayfa } from '@/components/ui/sayfa';
 import {
-  kilitKaydiIfadesi,
   kilitOznesi,
   kilitSembolu,
   kilitYetenegi,
   type KilitYetenegi,
 } from '@/lib/biyometri';
 import { useAuth } from '@/state/auth-context';
-import { BleCip } from '@/components/ui/ble-cip';
-import { useTheme } from '@/theme/theme-provider';
-import { FONTS, HIT_SIZE, RADIUS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+import { SPACING } from '@/theme/tokens';
 
 /**
- * Uygulama kilidi — Face ID kapısı.
+ * Uygulama kilidi. İki hâli var:
  *
- * Bu ekranın en önemli işi bir yanlış anlamayı düzeltmek:
- * **Face ID kimlik doğrulama değildir.** Cihazda yereldir, sunucuya hiçbir şey kanıtlamaz.
- * Tek yaptığı Keychain'deki refresh token'ı açmaktır; sunucuya karşı kimlik Supabase JWT'dir.
+ *   kilitli            → Keychain'de korumalı bir oturum var; Face ID onu açar
+ *   cevrimdisi-kilitli → hesapsız kullanım; yalnızca cihaz sahibi doğrulanır
+ *
+ * **Face ID kimlik doğrulama değildir** (CLAUDE.md §7.1): cihazda yereldir, sunucuya
+ * hiçbir şey kanıtlamaz. Ekranda "Face ID ile giriş" denmez, "Face ID ile aç" denir.
  */
 export default function KilitEkrani() {
-  const { colors } = useTheme();
   const { durum, kilidiAc, cevrimdisiKilidiAc, cikisYap } = useAuth();
-  const [hata, setHata] = useState<string | null>(null);
-  const [calisiyor, setCalisiyor] = useState(false);
-  // Cihazda ne varsa onu yazıyoruz: iPad'lerin çoğunda Touch ID, bazılarında Face ID.
   const [kilit, setKilit] = useState<KilitYetenegi | null>(null);
+  const [acilmadi, setAcilmadi] = useState(false);
+  const [islem, setIslem] = useState<'aciliyor' | 'cikiliyor' | null>(null);
+  const otomatikDenendi = useRef(false);
+
+  const hesapsiz = durum.ad === 'cevrimdisi-kilitli';
+  /**
+   * Saklanan oturumu yalnızca biyometri açar, cihaz parolası açmaz. Biyometri kurulu
+   * değilse, izni kapalıysa ya da çok sayıda hatalı denemeden sonra geçici olarak
+   * kapandıysa kullanıcıya ne yapacağı söylenir.
+   */
+  const biyometriYok = !hesapsiz && kilit !== null && !kilit.saklanabilir;
+  const eposta = durum.ad === 'kilitli' ? durum.eposta : null;
+
+  const ac = useCallback(async () => {
+    setIslem('aciliyor');
+    setAcilmadi(false);
+    try {
+      const sonuc = await (hesapsiz ? cevrimdisiKilidiAc() : kilidiAc());
+      if (sonuc.kind === 'iptal') {
+        setAcilmadi(true);
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      } else if (sonuc.kind === 'ok') {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      }
+      // Diğer sonuçlarda ekranı `AuthGate` değiştirir; gidilen ekran sebebi söyler.
+    } catch (hata) {
+      if (__DEV__) console.warn('[kilit] açılamadı:', hata);
+      setAcilmadi(true);
+    } finally {
+      setIslem(null);
+    }
+  }, [hesapsiz, cevrimdisiKilidiAc, kilidiAc]);
 
   useEffect(() => {
-    let alive = true;
-    void kilitYetenegi().then((k) => {
-      if (alive) setKilit(k);
+    let etkin = true;
+    void kilitYetenegi().then((yetenek) => {
+      if (etkin) setKilit(yetenek);
     });
     return () => {
-      alive = false;
+      etkin = false;
     };
   }, []);
 
-  const maskeli = durum.ad === 'kilitli' ? durum.maskeliEposta : null;
-  /** Hesapsız kilit: korunan bir Keychain girdisi yok, yalnızca uygulamaya giriş kapısı. */
-  const hesapsiz = durum.ad === 'cevrimdisi-kilitli';
-
-  const ac = useCallback(async () => {
-    setCalisiyor(true);
-    setHata(null);
-
-    if (hesapsiz) {
-      const y = await cevrimdisiKilidiAc();
-      setCalisiyor(false);
-      if (y.kind === 'ok' || y.kind === 'yetenek-yok') {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      } else {
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-        setHata(`${kilit?.ad ?? 'Kilit'} doğrulanmadı. Tekrar dene.`);
-      }
-      return;
-    }
-
-    const sonuc = await kilidiAc();
-    setCalisiyor(false);
-
-    if (sonuc.kind === 'ok') {
-      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      return;
-    }
-    void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-    if (sonuc.kind === 'iptal') {
-      setHata(`${kilit?.ad ?? 'Kilit'} doğrulanmadı. Tekrar dene veya Apple ile yeniden gir.`);
-    } else if (sonuc.kind === 'yeniden-giris') {
-      // `sonuc.sebep` Supabase'in ham İNGİLİZCE mesajıdır; ekrana basılmaz.
-      if (__DEV__) console.warn('[kilit] anahtar geçersiz:', sonuc.sebep);
-      setHata('Saklanan anahtar artık geçerli değil. Apple ile yeniden gir.');
-    }
-  }, [hesapsiz, cevrimdisiKilidiAc, kilidiAc, kilit]);
-
   /**
-   * Face ID'yi atlayıp Apple ile girmek, saklanan anahtardan vazgeçmek demektir.
-   *
-   * `calisiyor` bilerek burada da set ediliyor: eskiden yalnızca `ac` set ediyordu, bu
-   * yüzden düğmedeki `disabled={calisiyor}` hiç devreye girmiyordu — Supabase'e gidiş
-   * dönüş boyunca düğme dokunulabilir kalıyor ve hiçbir şey göstermiyordu. Etiket de
-   * silmekten söz etmiyordu; yalnızca `accessibilityHint` söylüyordu, yani gören
-   * kullanıcı karanlıkta kalan taraftı.
-   *
-   * Uyarı penceresi **bilerek yok**: `alerts.md › Best practices` "Avoid displaying alerts
-   * for common, undoable actions, even when they're destructive" diyor ve burada veri
-   * kaybı beklenen sonuçtur — kullanıcı zaten yeniden girmeyi seçiyor.
+   * Ekran açılınca doğrulama kendiliğinden bir kez sorulur; bu ekranda yapılacak başka
+   * iş yok. Vazgeçilirse tekrar sorulmaz, düğme bekler.
    */
+  useEffect(() => {
+    if (!kilit || biyometriYok || otomatikDenendi.current) return;
+    otomatikDenendi.current = true;
+    const sayac = setTimeout(() => void ac(), 0);
+    return () => clearTimeout(sayac);
+  }, [kilit, biyometriYok, ac]);
+
+  /** Saklanan anahtardan vazgeçip Apple ile baştan girmek. */
   const yenidenGir = useCallback(async () => {
-    setCalisiyor(true);
+    setIslem('cikiliyor');
     try {
       await cikisYap();
     } finally {
-      setCalisiyor(false);
+      setIslem(null);
     }
   }, [cikisYap]);
 
   return (
-    <ScrollView
-      contentContainerStyle={[styles.page, { backgroundColor: colors.bg }]}
-      keyboardShouldPersistTaps="handled">
-      <View style={styles.durumSatiri}>
-        <BleCip />
-        <Pill dotColor={colors.warn}>Bulut oturumu kilitli</Pill>
-      </View>
-
-      <View style={styles.merkez}>
-        {/*
-          Sembol de cihaza göre: Touch ID'li bir iPad'de "faceid" glifi çizmek, ekranın
-          geri kalanının doğru söylediği şeyi görselde yalanlıyordu.
-        */}
-        <SymbolView
-          name={kilitSembolu(kilit?.tur ?? 'yok')}
-          size={92}
-          tintColor={colors.accent}
-          fallback={<View style={[styles.ikonYedek, { borderColor: colors.accent }]} />}
-        />
-        <Text style={[styles.baslik, { color: colors.text }]} maxFontSizeMultiplier={1.8}>
-          Uygulamayı aç
-        </Text>
-        {maskeli ? (
-          <Text style={[styles.hesap, { color: colors.muted }]} maxFontSizeMultiplier={1.6}>
-            {maskeli}
-          </Text>
+    <Sayfa basliksiz ortala>
+      <View style={styles.ust}>
+        <Ikon ad={kilitSembolu(kilit?.tur ?? 'yok')} boyut={72} />
+        <Metin tur="baslik" style={styles.orta}>
+          PQ35 Ambient kilitli
+        </Metin>
+        {eposta ? (
+          <Metin tur="yardimci" style={styles.orta}>
+            {eposta}
+          </Metin>
         ) : null}
       </View>
 
-      {hata ? (
-        <Text
-          style={[styles.hata, { color: colors.danger, borderColor: colors.danger }]}
-          accessibilityRole="alert"
-          maxFontSizeMultiplier={2}>
-          {hata}
-        </Text>
+      {kilit?.izinKapali ? (
+        <Bilgi baslik="Face ID bu uygulama için kapalı">
+          {hesapsiz
+            ? 'Uygulama cihaz parolanla açılır. Face ID kullanmak istersen iznini aç.'
+            : 'Kayıtlı oturumun yalnızca Face ID ile açılır. İznini aç ya da Apple ile yeniden gir.'}
+        </Bilgi>
       ) : null}
+      {biyometriYok && !kilit.izinKapali ? (
+        <Bilgi baslik="Face ID ya da Touch ID kullanılamıyor">
+          Kayıtlı oturumun yalnızca bunlarla açılır. Cihazı kilitleyip parolanla açtıktan sonra yeniden dene ya da Apple ile yeniden gir.
+        </Bilgi>
+      ) : null}
+      {acilmadi ? <Bilgi ton="uyari">Kilit açılmadı. Yeniden deneyebilirsin.</Bilgi> : null}
 
       <View style={styles.eylemler}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${kilit?.ad ?? 'Kilit'} ile aç`}
-          disabled={calisiyor}
-          onPress={ac}
-          style={({ pressed }) => [
-            styles.birincil,
-            { backgroundColor: colors.accent, opacity: pressed || calisiyor ? 0.7 : 1 },
-          ]}>
-          <Text style={[styles.birincilMetin, { color: colors.bg }]} maxFontSizeMultiplier={1.4}>
-            {calisiyor ? 'Doğrulanıyor…' : `${kilit?.ad ?? 'Kilit'} ile aç`}
-          </Text>
-        </Pressable>
-
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={hesapsiz ? 'Giriş ekranına dön' : 'Apple ile yeniden gir'}
-          accessibilityHint={
-            hesapsiz
-              ? 'Hesapsız kullanımdan çıkar ve giriş ekranını gösterir'
-              : 'Saklanan anahtarı siler ve Apple ile giriş ekranına döner'
+        <Dugme
+          baslik={
+            biyometriYok
+              ? 'Yeniden dene'
+              : kilit && kilit.tur !== 'yok'
+                ? `${kilit.ad} ile aç`
+                : 'Uygulamayı aç'
           }
-          disabled={calisiyor}
-          onPress={yenidenGir}
-          style={({ pressed }) => [
-            styles.ikincil,
-            { borderColor: colors.line, opacity: pressed ? 0.6 : 1 },
-          ]}>
-          {calisiyor && !hesapsiz ? <ActivityIndicator color={colors.muted} /> : null}
-          <Text style={[styles.ikincilMetin, { color: colors.muted }]} maxFontSizeMultiplier={1.4}>
-            {hesapsiz
-              ? 'Giriş ekranına dön'
-              : calisiyor
-                ? 'Çıkılıyor…'
-                : 'Apple ile yeniden gir (anahtarı siler)'}
-          </Text>
-        </Pressable>
+          calisiyor={islem === 'aciliyor'}
+          calisiyorBasligi="Açılıyor…"
+          kilitli={islem === 'cikiliyor'}
+          onPress={ac}
+        />
+        {kilit?.izinKapali ? (
+          <Dugme
+            tur="ikincil"
+            baslik="Face ID iznini aç"
+            erisimIpucu="Uygulamanın sistem ayarlarına gider"
+            onPress={() => void Linking.openSettings()}
+          />
+        ) : null}
+        {hesapsiz ? null : (
+          <Dugme
+            tur={biyometriYok ? 'ikincil' : 'sade'}
+            baslik="Apple ile yeniden gir"
+            erisimIpucu="Bu cihazdaki kayıtlı oturumu siler ve giriş ekranını açar"
+            calisiyor={islem === 'cikiliyor'}
+            calisiyorBasligi="Oturum kapatılıyor…"
+            kilitli={islem === 'aciliyor'}
+            onPress={yenidenGir}
+          />
+        )}
       </View>
 
-      <Card>
-        <SectionLabel>NE OLUYOR</SectionLabel>
-        <View style={styles.zincir}>
-          {[
-            { ad: kilit?.ad ?? 'Kilit', alt: 'cihazda yerel' },
-            { ad: 'Keychain', alt: 'biometryCurrentSet' },
-            { ad: 'refresh token', alt: 'saklanan anahtar' },
-            { ad: 'Supabase JWT', alt: 'sunucu kimliği' },
-          ].map((adim, i, hepsi) => (
-            <View key={adim.ad} style={styles.zincirSatir}>
-              <View style={[styles.nokta, { backgroundColor: i === 3 ? colors.ok : colors.accent }]} />
-              <View style={styles.zincirMetin}>
-                <Text style={[styles.zincirAd, { color: colors.text }]} maxFontSizeMultiplier={1.6}>
-                  {adim.ad}
-                </Text>
-                <Text style={[styles.zincirAlt, { color: colors.dim }]} maxFontSizeMultiplier={1.6}>
-                  {adim.alt}
-                </Text>
-              </View>
-              {i < hepsi.length - 1 ? (
-                <Text style={[styles.ok, { color: colors.dim }]} accessibilityElementsHidden>
-                  ↓
-                </Text>
-              ) : null}
-            </View>
-          ))}
-        </View>
-      </Card>
-
-      {kilit && !kilit.saklanabilir ? (
-        <Card>
-          <SectionLabel>BU CİHAZDA OTURUM SAKLANAMAZ</SectionLabel>
-          <Text style={[styles.govde, { color: colors.text }]} maxFontSizeMultiplier={2}>
-            Saklanan anahtar biyometriye bağlanır; bu cihazda kayıtlı biyometri yok. Her
-            açılışta Apple ile yeniden giriş gerekir. Cihaz parolası uygulamayı
-            korur ama anahtarı bağlayamaz.
-          </Text>
-          <UnverifiedBadge>BİYOMETRİ KURULUNCA DEĞİŞİR</UnverifiedBadge>
-        </Card>
-      ) : null}
-
-      <RuleBox title={`${(kilit?.ad ?? 'KİLİT').toLocaleUpperCase('tr-TR')} KİMLİK DOĞRULAMA DEĞİLDİR`}>
+      <Ayrinti baslik="Bu kilit ne yapıyor?">
         {hesapsiz
-          ? 'Bu kilit bir sırrı korumaz — hesapsız kullanımda saklanan bir anahtar yoktur. Yaptığı tek şey uygulamayı açmayı biyometriye bağlamaktır: telefonu eline alan başkası araç denetimlerine ulaşamasın diye. Biyometri çalışmazsa cihaz parolasına düşer.'
-          : `${kilit ? kilitOznesi(kilit) : 'Cihaz kilidi'} cihazda yereldir ve sunucuya hiçbir şey kanıtlamaz. Sunucuya karşı kimlik Supabase JWT’dir. ${
-              kilit ? kilitKaydiIfadesi(kilit.tur) : 'Kayıtlı biyometri'
-            } değişirse saklanan anahtar geçersiz olur ve Apple ile yeniden giriş gerekir.`}
-      </RuleBox>
-    </ScrollView>
+          ? 'Cihazı eline alan başkası araç denetimlerine ulaşamasın diye uygulamayı kilitler. Hesapsız kullandığın için saklanan bir oturum yok. Face ID ya da Touch ID tanımazsa cihaz parolası sorulur.'
+          : `${kilit ? kilitOznesi(kilit) : 'Cihaz kilidi'} yalnızca bu cihazda çalışır ve sunucuya hiçbir şey kanıtlamaz. Yaptığı, Keychain’de saklanan oturum anahtarını açmaktır; sunucu seni o anahtarla alınan oturum belgesinden (JWT) tanır. ${
+              kilit?.tur === 'face-id' ? 'Kayıtlı yüzün' : 'Cihazdaki biyometri kaydın'
+            } değişirse anahtar geçersiz olur ve Apple ile yeniden girersin.`}
+      </Ayrinti>
+    </Sayfa>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flexGrow: 1, padding: SPACING.lg, gap: SPACING.lg, justifyContent: 'center' },
-  durumSatiri: { flexDirection: 'row', gap: SPACING.sm, flexWrap: 'wrap' },
-  merkez: { alignItems: 'center', gap: SPACING.sm },
-  ikonYedek: { width: 92, height: 92, borderRadius: RADIUS.xl, borderWidth: 2 },
-  baslik: { ...FONTS.display, fontSize: 28 },
-  hesap: { ...FONTS.mono, fontSize: TYPE_SCALE.label },
-  hata: {
-    ...FONTS.body,
-    fontSize: TYPE_SCALE.label,
-    lineHeight: 19,
-    borderWidth: 1,
-    borderRadius: RADIUS.md,
-    padding: SPACING.md,
-  },
+  ust: { alignItems: 'center', gap: SPACING.md },
+  orta: { textAlign: 'center' },
   eylemler: { gap: SPACING.sm },
-  birincil: {
-    height: 52,
-    borderRadius: RADIUS.md,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  birincilMetin: { ...FONTS.bodySemiBold, fontSize: 16 },
-  ikincilMetin: { ...FONTS.bodySemiBold, fontSize: 15 },
-  ikincil: {
-    minHeight: HIT_SIZE,
-    borderRadius: RADIUS.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  zincir: { gap: 2 },
-  zincirSatir: { flexDirection: 'row', alignItems: 'center', gap: SPACING.sm, minHeight: 34 },
-  nokta: { width: 8, height: 8, borderRadius: RADIUS.pill },
-  zincirMetin: { flex: 1 },
-  zincirAd: { ...FONTS.bodyMedium, fontSize: TYPE_SCALE.label },
-  zincirAlt: { ...FONTS.mono, fontSize: 11 },
-  ok: { fontSize: 14 },
-  govde: { ...FONTS.body, fontSize: TYPE_SCALE.label, lineHeight: 20 },
 });

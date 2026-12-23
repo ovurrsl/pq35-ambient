@@ -1,106 +1,63 @@
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
 
-import { Card, RuleBox, SectionLabel } from '@/components/ui/card';
-import { Pill } from '@/components/ui/pill';
+import { Bilgi } from '@/components/ui/bilgi';
+import { Grup } from '@/components/ui/card';
+import { Metin } from '@/components/ui/metin';
+import { MetinRow } from '@/components/ui/row';
+import { Sayfa } from '@/components/ui/sayfa';
 import { eksikDegiskenler, expoGoIcinde } from '@/lib/env';
-import { useTheme } from '@/theme/theme-provider';
-import { FONTS, RADIUS, SPACING, TYPE_SCALE } from '@/theme/tokens';
+
+const ADIMLAR = [
+  'Supabase’de bir proje aç.',
+  'supabase/migrations klasöründeki dosyaları uygula.',
+  'Proje adresini ve herkese açık (publishable) anahtarı EAS ortam değişkenlerine ya da mobile/.env.local dosyasına yaz.',
+  'Uygulamayı yeniden derle.',
+] as const;
 
 /**
- * Kurulum ekranı.
- *
- * Supabase yapılandırılmadan giriş denemenin anlamı yok. Eskiden eksik ortam değişkeni
- * uygulamayı açılışta çökertiyordu; artık burada ne eksik olduğu ve nereye yazılacağı
- * söyleniyor. Bu ekran yalnızca geliştirme sırasında görünür.
+ * Sunucu ayarı eksik bir derlemede ne eksik olduğunu söyler. Geliştirici ekranıdır; giriş
+ * ekranından açılır, kullanıcıyı durdurmaz.
  */
 export default function KurulumEkrani() {
-  const { colors } = useTheme();
-
+  const router = useRouter();
   return (
-    <ScrollView contentContainerStyle={[styles.page, { backgroundColor: colors.bg }]}>
-      <View style={styles.basliklar}>
-        <Text style={[styles.baslik, { color: colors.text }]} maxFontSizeMultiplier={1.8}>
-          Kurulum gerekli
-        </Text>
-        <Text style={[styles.altBaslik, { color: colors.dim }]} maxFontSizeMultiplier={1.6}>
-          SUPABASE YAPILANDIRILMADI
-        </Text>
-      </View>
+    <Sayfa
+      basliksiz
+      vazgec={{
+        baslik: 'Geri',
+        onPress: () => (router.canGoBack() ? router.back() : router.replace('/(auth)/giris')),
+      }}>
+      <Metin tur="baslik">Geliştirici bilgisi</Metin>
 
-      {expoGoIcinde ? (
-        <View style={styles.cipler}>
-          <Pill dotColor={colors.warn}>Expo Go</Pill>
-          <Pill dotColor={colors.dim}>BLE yok</Pill>
-        </View>
-      ) : null}
-
-      <Card>
-        <SectionLabel>EKSİK DEĞİŞKENLER</SectionLabel>
-        {eksikDegiskenler.map((ad) => (
-          <View key={ad} style={styles.satir}>
-            <View style={[styles.nokta, { backgroundColor: colors.danger }]} />
-            <Text style={[styles.mono, { color: colors.text }]} maxFontSizeMultiplier={1.6}>
+      {eksikDegiskenler.length > 0 ? (
+        <Grup
+          baslik="Eksik ortam değişkenleri"
+          not="Hesap özellikleri bunlar tanımlanana kadar kapalıdır.">
+          {eksikDegiskenler.map((ad) => (
+            <MetinRow key={ad} kod>
               {ad}
-            </Text>
-          </View>
-        ))}
-        <Text style={[styles.govde, { color: colors.muted }]} maxFontSizeMultiplier={2}>
-          Bunlar <Text style={[styles.mono, { color: colors.text }]}>mobile/.env.local</Text>{' '}
-          dosyasına yazılır. Örnek için{' '}
-          <Text style={[styles.mono, { color: colors.text }]}>.env.example</Text> dosyasına bak.
-        </Text>
-      </Card>
-
-      <Card>
-        <SectionLabel>SIRAYLA</SectionLabel>
-        {[
-          'Supabase’de proje aç (ücretsiz planda 2 aktif proje sınırı var).',
-          'supabase/migrations/ altındaki iki dosyayı uygula.',
-          'Proje URL’sini ve publishable (anon) anahtarı .env.local’a yaz.',
-          'Uygulamayı yeniden başlat.',
-        ].map((adim, i) => (
-          <View key={adim} style={styles.satir}>
-            <Text style={[styles.adimNo, { color: colors.dim }]} maxFontSizeMultiplier={1.4}>
-              {i + 1}
-            </Text>
-            <Text style={[styles.govde, { color: colors.text }]} maxFontSizeMultiplier={2}>
-              {adim}
-            </Text>
-          </View>
-        ))}
-      </Card>
-
-      <RuleBox title="ANON ANAHTAR GİZLİ DEĞİLDİR">
-        EXPO_PUBLIC_ ile başlayan her değişken pakete gömülür ve okunabilir. Oraya yalnızca
-        publishable anahtar konur. Güvenlik, her tabloda açık ve varsayılan reddet olan RLS
-        politikalarından gelir — anahtarın gizliliğinden değil.
-      </RuleBox>
+            </MetinRow>
+          ))}
+        </Grup>
+      ) : (
+        <Bilgi ton="tamam">Sunucu ayarları tanımlı.</Bilgi>
+      )}
 
       {expoGoIcinde ? (
-        <Card>
-          <SectionLabel>EXPO GO KISITI</SectionLabel>
-          <Text style={[styles.govde, { color: colors.text }]} maxFontSizeMultiplier={2}>
-            Ekranlar burada gezilebilir ama araç bağlantısı çalışmaz: BLE yerel bir modül ve
-            Expo Go onu taşımaz. Araçla konuşmak için development build gerekir.
-          </Text>
-          <Text style={[styles.mono, { color: colors.dim }]} maxFontSizeMultiplier={1.6}>
-            eas build --profile development --platform ios
-          </Text>
-        </Card>
+        <Bilgi baslik="Expo Go’da çalışıyor">
+          Ekranlar gezilebilir ama Bluetooth çalışmaz. Araca bağlanmak için geliştirme derlemesi gerekir.
+        </Bilgi>
       ) : null}
-    </ScrollView>
+
+      <Grup
+        baslik="Kurulum adımları"
+        not="EXPO_PUBLIC_ ile başlayan değişkenler pakete gömülür ve okunabilir. Gizli anahtar (service role) buraya hiçbir zaman yazılmaz.">
+        {ADIMLAR.map((adim, i) => (
+          <MetinRow key={adim} no={i + 1}>
+            {adim}
+          </MetinRow>
+        ))}
+      </Grup>
+    </Sayfa>
   );
 }
-
-const styles = StyleSheet.create({
-  page: { flexGrow: 1, padding: SPACING.lg, gap: SPACING.lg, justifyContent: 'center' },
-  basliklar: { gap: 2 },
-  baslik: { ...FONTS.display, fontSize: 28 },
-  altBaslik: { ...FONTS.bodyMedium, fontSize: TYPE_SCALE.caption },
-  cipler: { flexDirection: 'row', gap: SPACING.sm, flexWrap: 'wrap' },
-  satir: { flexDirection: 'row', alignItems: 'flex-start', gap: SPACING.sm, minHeight: 26 },
-  nokta: { width: 7, height: 7, borderRadius: RADIUS.pill, marginTop: 7 },
-  adimNo: { ...FONTS.mono, fontSize: TYPE_SCALE.caption, minWidth: 14 },
-  mono: { ...FONTS.mono, fontSize: TYPE_SCALE.caption },
-  govde: { flex: 1, ...FONTS.body, fontSize: TYPE_SCALE.label, lineHeight: 20 },
-});

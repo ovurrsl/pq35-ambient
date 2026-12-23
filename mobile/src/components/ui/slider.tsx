@@ -1,131 +1,132 @@
-import { useCallback, useState } from 'react';
-import {
-  StyleSheet,
-  View,
-  type AccessibilityActionEvent,
-  type GestureResponderEvent,
-  type LayoutChangeEvent,
-} from 'react-native';
+import { useState } from 'react';
+import { StyleSheet, View, type AccessibilityActionEvent } from 'react-native';
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 
 import { useTheme } from '@/theme/theme-provider';
-import { HIT_SIZE, RADIUS } from '@/theme/tokens';
+import { HIT_SIZE, RADIUS, SPACING } from '@/theme/tokens';
 
-export interface ParlaklikKaydiraciProps {
-  /** 0–100 arası yüzde. */
-  deger: number;
-  onDegisti: (deger: number) => void;
-  /** Rayın dolu kısmının rengi — genelde bölge rengi. */
-  renk: string;
-  /** Ekran okuyucuya okunacak ad. */
-  etiket: string;
-  devreDisi?: boolean;
-}
+import { Metin } from './metin';
 
 const ADIM = 5;
+const TUTAMAK = 28;
+
+function sinirla(deger: number): number {
+  return Math.min(100, Math.max(0, Math.round(deger)));
+}
 
 /**
- * Parlaklık kaydırıcısı.
+ * Yüzde kaydırıcısı: solda adı, sağda değeri, altında rayı.
  *
- * Projede slider paketi yok; RN yanıtlayıcı (responder) sistemi hem yetiyor hem de rayı
- * seçilen renge boyamaya izin veriyor. Sürükleme jesti ekran okuyucuya ulaşmadığı için
- * `adjustable` rolü ve artır/azalt eylemleri ayrıca tanımlanır — VoiceOver kullanıcısı
- * aksi hâlde değeri hiç değiştiremezdi.
+ * Sürükleme yatay başlamadan devreye girmez: liste kaydırılırken parmak rayın üstüne
+ * denk gelirse parlaklık değişmez, sayfa kayar. Dokunmak değeri doğrudan oraya taşır.
+ *
+ * Ekran okuyucuda satır tek öğedir ve yukarı/aşağı kaydırarak ayarlanır.
  */
-export function ParlaklikKaydiraci({
+export function YuzdeKaydiraci({
+  etiket,
   deger,
   onDegisti,
   renk,
-  etiket,
-  devreDisi = false,
-}: ParlaklikKaydiraciProps) {
+  kilitli = false,
+}: {
+  etiket: string;
+  /** 0–100. */
+  deger: number;
+  onDegisti: (deger: number) => void;
+  /** Rayın dolu kısmı; verilmezse etkileşim rengi. */
+  renk?: string;
+  kilitli?: boolean;
+}) {
   const { colors } = useTheme();
-  const [genislik, setGenislik] = useState<number>(0);
+  const [genislik, setGenislik] = useState(0);
 
-  const olcumAl = useCallback((olay: LayoutChangeEvent): void => {
-    setGenislik(olay.nativeEvent.layout.width);
-  }, []);
+  const yaz = (yeni: number): void => {
+    if (yeni !== deger) onDegisti(yeni);
+  };
+  const konumdan = (x: number): void => {
+    if (genislik > 0) yaz(sinirla((x / genislik) * 100));
+  };
 
-  const dokunustanAyarla = useCallback(
-    (olay: GestureResponderEvent): void => {
-      if (devreDisi || genislik <= 0) return;
-      const oran = Math.min(1, Math.max(0, olay.nativeEvent.locationX / genislik));
-      onDegisti(Math.round(oran * 100));
-    },
-    [devreDisi, genislik, onDegisti]
+  const jest = Gesture.Exclusive(
+    Gesture.Pan()
+      .enabled(!kilitli)
+      .runOnJS(true)
+      .activeOffsetX([-6, 6])
+      .failOffsetY([-12, 12])
+      .onUpdate((olay) => konumdan(olay.x)),
+    Gesture.Tap()
+      .enabled(!kilitli)
+      .runOnJS(true)
+      .onEnd((olay) => konumdan(olay.x))
   );
 
-  const adimla = useCallback(
-    (yon: number): void => {
-      if (devreDisi) return;
-      onDegisti(Math.min(100, Math.max(0, deger + yon * ADIM)));
-    },
-    [deger, devreDisi, onDegisti]
-  );
-
-  const erisilebilirlikEylemi = useCallback(
-    (olay: AccessibilityActionEvent): void => {
-      if (olay.nativeEvent.actionName === 'increment') adimla(1);
-      else if (olay.nativeEvent.actionName === 'decrement') adimla(-1);
-    },
-    [adimla]
-  );
-
-  const yanit = useCallback((): boolean => !devreDisi, [devreDisi]);
+  const adimla = (olay: AccessibilityActionEvent): void => {
+    if (kilitli) return;
+    yaz(sinirla(deger + (olay.nativeEvent.actionName === 'increment' ? ADIM : -ADIM)));
+  };
 
   return (
     <View
       accessible
       accessibilityRole="adjustable"
       accessibilityLabel={etiket}
-      accessibilityState={{ disabled: devreDisi }}
+      accessibilityState={{ disabled: kilitli }}
       accessibilityValue={{ min: 0, max: 100, now: deger, text: `yüzde ${deger}` }}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
-      onAccessibilityAction={erisilebilirlikEylemi}
-      onLayout={olcumAl}
-      onStartShouldSetResponder={yanit}
-      onMoveShouldSetResponder={yanit}
-      onResponderGrant={dokunustanAyarla}
-      onResponderMove={dokunustanAyarla}
-      style={styles.kaydirac}>
-      <View style={[styles.ray, { backgroundColor: colors.surfaceRaised, borderColor: colors.line }]} />
-      <View
-        style={[
-          styles.rayDolu,
-          { backgroundColor: renk, width: `${deger}%`, opacity: devreDisi ? 0.3 : 1 },
-        ]}
-      />
-      <View
-        style={[
-          styles.tutamak,
-          {
-            left: `${deger}%`,
-            backgroundColor: colors.text,
-            borderColor: colors.bg,
-            opacity: devreDisi ? 0.4 : 1,
-          },
-        ]}
-      />
+      onAccessibilityAction={adimla}
+      style={styles.kap}>
+      <View style={styles.ust}>
+        <Metin renk={kilitli ? 'muted' : 'text'} style={styles.etiket}>
+          {etiket}
+        </Metin>
+        <Metin tur="deger" renk="muted">{`%${deger}`}</Metin>
+      </View>
+      <GestureDetector gesture={jest}>
+        <View style={styles.dokunma} onLayout={(o) => setGenislik(o.nativeEvent.layout.width)}>
+          <View style={[styles.ray, { backgroundColor: colors.line }]} />
+          <View
+            style={[
+              styles.ray,
+              {
+                right: undefined,
+                width: `${deger}%`,
+                backgroundColor: kilitli ? colors.dim : (renk ?? colors.accent),
+              },
+            ]}
+          />
+          <View
+            style={[
+              styles.tutamak,
+              {
+                // Uçlarda dışarı taşmasın diye tutamak, genişliği kadar içeriden gider.
+                left: Math.max(0, genislik - TUTAMAK) * (deger / 100),
+                backgroundColor: kilitli ? colors.muted : '#FFFFFF',
+                borderColor: colors.line,
+              },
+            ]}
+          />
+        </View>
+      </GestureDetector>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  kaydirac: { height: HIT_SIZE, justifyContent: 'center' },
-  ray: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    height: 10,
-    borderRadius: RADIUS.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+  kap: { paddingTop: SPACING.md, paddingBottom: SPACING.xs },
+  ust: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    columnGap: SPACING.md,
   },
-  rayDolu: { position: 'absolute', left: 0, height: 10, borderRadius: RADIUS.pill },
+  etiket: { flexShrink: 1 },
+  dokunma: { height: HIT_SIZE, justifyContent: 'center' },
+  ray: { position: 'absolute', left: 0, right: 0, height: 6, borderRadius: RADIUS.pill },
   tutamak: {
     position: 'absolute',
-    width: 26,
-    height: 26,
-    marginLeft: -13,
+    width: TUTAMAK,
+    height: TUTAMAK,
     borderRadius: RADIUS.pill,
-    borderWidth: 2,
+    borderWidth: StyleSheet.hairlineWidth,
   },
 });
