@@ -27,7 +27,7 @@ export function Sayfa({
    * kenardan kaydırma kapalıdır; verilmezse kullanıcı ekranda kalır.
    */
   vazgec?: { readonly baslik: string; readonly onPress: () => void };
-  /** Kısa içerik ekranın ortasında durur; uzarsa normal kaydırılır. */
+  /** Yalnızca `basliksiz` ekranda: kısa içerik ortada durur, uzarsa normal kaydırılır. */
   ortala?: boolean;
 }) {
   const { colors } = useTheme();
@@ -40,7 +40,10 @@ export function Sayfa({
       contentContainerStyle={[
         styles.kap,
         ortala && styles.orta,
+        // Sistem başlıklı ekranda içerik kabı büyütülmez: başlık ve sekme çubuğunun payı
+        // üstüne eklenir ve sığan bir sayfa da boşluğa doğru kayar.
         basliksiz && {
+          flexGrow: 1,
           paddingTop: kenar.top + (vazgec ? SPACING.sm : SPACING.xl),
           paddingBottom: kenar.bottom + SPACING.xl,
         },
@@ -63,7 +66,6 @@ export function Sayfa({
 
 const styles = StyleSheet.create({
   kap: {
-    flexGrow: 1,
     alignItems: 'center',
     paddingHorizontal: SPACING.lg,
     paddingTop: SPACING.sm,

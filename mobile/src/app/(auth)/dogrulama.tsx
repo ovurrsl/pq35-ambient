@@ -7,6 +7,7 @@ import { Dugme } from '@/components/ui/dugme';
 import { Metin } from '@/components/ui/metin';
 import { Sayfa } from '@/components/ui/sayfa';
 import { authHatasi } from '@/lib/hata-metni';
+import { lock, sunucudaKapat } from '@/lib/session-vault';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/state/auth-context';
 import { useTheme } from '@/theme/theme-provider';
@@ -34,7 +35,7 @@ export default function DogrulamaEkrani() {
         if (listeHatasi) throw listeHatasi;
         const totp = faktorler.totp[0];
         if (!totp) {
-          setHata('Hesabında kayıtlı bir kod uygulaması yok. Vazgeçip yeniden gir.');
+          setHata('Hesabında kayıtlı bir doğrulama uygulaması yok. Vazgeçip yeniden gir.');
           return;
         }
         const { error } = await supabase.auth.mfa.challengeAndVerify({
@@ -68,7 +69,10 @@ export default function DogrulamaEkrani() {
 
   /** Yarım kalan oturum bellekten silinir; bağlantı yoksa beklenmez. */
   const vazgec = useCallback(() => {
-    void supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+    void supabase.auth.getSession().then(({ data }) => {
+      lock();
+      if (data.session) sunucudaKapat(data.session);
+    });
     router.dismissTo(durum.ad === 'cevrimdisi' ? '/(tabs)/ayarlar' : '/(auth)/giris');
   }, [durum.ad, router]);
 
@@ -79,7 +83,7 @@ export default function DogrulamaEkrani() {
       <Sayfa basliksiz vazgec={{ baslik: 'Vazgeç', onPress: vazgec }}>
         <View style={styles.basliklar}>
           <Metin tur="baslik">Doğrulama kodu</Metin>
-          <Metin renk="muted">Kod uygulamandaki 6 haneli kodu gir.</Metin>
+          <Metin renk="muted">Doğrulama uygulamandaki 6 haneli kodu gir.</Metin>
         </View>
 
         <TextInput
@@ -92,10 +96,11 @@ export default function DogrulamaEkrani() {
           keyboardType="number-pad"
           textContentType="oneTimeCode"
           autoComplete="one-time-code"
-          placeholder="000000"
-          placeholderTextColor={colors.dim}
           maxFontSizeMultiplier={1.6}
-          style={[styles.kod, { color: colors.text, backgroundColor: colors.surface }]}
+          style={[
+            styles.kod,
+            { color: colors.text, backgroundColor: colors.surface, borderColor: colors.dim },
+          ]}
         />
 
         {hata ? <Bilgi ton="hata">{hata}</Bilgi> : null}
@@ -122,6 +127,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     fontVariant: ['tabular-nums'],
     borderRadius: RADIUS.lg,
+    borderWidth: 1,
     paddingVertical: SPACING.lg,
   },
 });

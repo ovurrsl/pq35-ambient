@@ -37,10 +37,10 @@ const AUTH_METIN: Readonly<Record<string, string>> = {
   session_not_found: 'Oturum bulunamadı. Yeniden giriş yap.',
   provider_disabled: 'Apple ile giriş bu projede kapalı. Supabase panelinden açılmalı.',
   mfa_verification_failed:
-    'Kod doğrulanmadı. Authenticator uygulamasındaki güncel 6 haneli kodu gir.',
+    'Kod doğrulanmadı. Doğrulama uygulamandaki güncel 6 haneli kodu gir.',
   mfa_challenge_expired: 'Kodun süresi doldu. Yeni kodu bekle ve tekrar dene.',
   mfa_verification_rejected: 'Doğrulama reddedildi. Yeni bir kodla tekrar dene.',
-  mfa_factor_not_found: 'Kayıtlı bir doğrulayıcı yok. Önce iki adımlı doğrulamayı kur.',
+  mfa_factor_not_found: 'Kayıtlı bir doğrulama uygulaması yok. Önce iki adımlı doğrulamayı kur.',
   mfa_totp_verify_not_enabled: 'TOTP doğrulaması bu projede kapalı.',
   over_request_rate_limit: 'Çok fazla deneme oldu. Bir dakika bekleyip tekrar dene.',
   captcha_failed: 'Güvenlik kontrolü geçilemedi. Tekrar dene.',
@@ -58,9 +58,9 @@ const BLE_METIN: Readonly<Record<number, string>> = {
   2: 'İşlem iptal edildi.', //                       OperationCancelled
   3: 'Denetleyici yanıt vermedi. Tekrar dene.', //    OperationTimedOut
   100: 'Bu cihazda Bluetooth LE yok.', //             BluetoothUnsupported
-  101: 'Uygulamaya Bluetooth izni verilmemiş. Ayarlar › PQ35 Ambient › Bluetooth.', // BluetoothUnauthorized
+  101: 'Uygulamaya Bluetooth izni verilmemiş. Ayarlar › Gizlilik ve Güvenlik › Bluetooth’tan aç.', // BluetoothUnauthorized
   102: 'Bluetooth kapalı. Denetim Merkezi’nden veya Ayarlar › Bluetooth’tan aç.', //   BluetoothPoweredOff
-  201: 'Araçla bağlantı koptu. Menzile girince yeniden denenir.', //                   DeviceDisconnected
+  201: 'Araçla bağlantı koptu. Araca yaklaşıp yeniden dene.', //                       DeviceDisconnected
   204: 'Denetleyici bulunamadı. Aracın menzilde ve kontağın açık olduğundan emin ol.', // DeviceNotFound
   205: 'Araca bağlı değilsin. Önce eşleşmiş cihaza bağlan.', //                        DeviceNotConnected
   600: 'Tarama başlatılamadı. Bluetooth’u kapatıp açmayı dene.', //                    ScanStartFailed

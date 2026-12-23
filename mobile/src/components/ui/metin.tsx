@@ -38,6 +38,7 @@ export function Metin({
   accessibilityRole,
   accessibilityLabel,
   numberOfLines,
+  maxFontSizeMultiplier = tur === 'baslik' ? 2 : undefined,
 }: {
   children: ReactNode;
   tur?: MetinTuru;
@@ -47,6 +48,8 @@ export function Metin({
   accessibilityRole?: AccessibilityRole;
   accessibilityLabel?: string;
   numberOfLines?: number;
+  /** Yalnızca büyüyemeyen yerde, örneğin gezinme çubuğunda verilir. */
+  maxFontSizeMultiplier?: number;
 }) {
   const { colors } = useTheme();
   const varsayilan: keyof ThemeColors =
@@ -56,7 +59,7 @@ export function Metin({
       accessibilityRole={accessibilityRole ?? (tur === 'baslik' ? 'header' : undefined)}
       accessibilityLabel={accessibilityLabel}
       numberOfLines={numberOfLines}
-      maxFontSizeMultiplier={tur === 'baslik' ? 2 : undefined}
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
       style={[styles[tur], { color: colors[renk ?? varsayilan] }, style]}>
       {children}
     </Text>

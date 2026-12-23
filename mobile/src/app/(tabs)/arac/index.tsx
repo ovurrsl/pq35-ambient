@@ -44,7 +44,7 @@ export default function AracEkrani() {
           ikon="arrow.up.and.down"
           href="/arac/hava"
           baslik="Hava süspansiyon"
-          altBaslik="Yükseklik, kayıtlı konumlar ve denge"
+          altBaslik="Yükseklik, koruma ve denge"
         />
       </Grup>
 

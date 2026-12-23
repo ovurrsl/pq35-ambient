@@ -68,7 +68,7 @@ export default function BolgelerEkrani() {
       <Ayrinti baslik="Işıklar nasıl çalışır?">
         Renk ve parlaklık bu uygulamadan seçilir, araçtan okunmaz. Araç hattı yalnızca
         dinlenir ve araca hiçbir şey yazılmaz. Kapı ya da sinyal gibi bir olay olduğunda
-        seçtiğin bölgeler kısa süre tepki verir, sonra kendi rengine döner. Şerit uzunluğu
+        seçtiğin bölgeler tepki verir, sonra kendi rengine döner. Şerit uzunluğu
         ve sigorta montajda ölçülecek.
       </Ayrinti>
     </Sayfa>
@@ -100,9 +100,10 @@ function BolgeSatiri({ id }: { id: ZoneId }) {
         onPress={() => router.push({ pathname: '/bolgeler/[id]', params: { id } })}
         style={({ pressed }) => [styles.git, !dikey && styles.gitYatay, pressed && styles.basili]}>
         <View
+          accessibilityIgnoresInvertColors
           style={[
             styles.renk,
-            { backgroundColor: bolgeRengi(ayarlar, id), borderColor: colors.line },
+            { backgroundColor: bolgeRengi(ayarlar, id), borderColor: colors.dim },
           ]}
         />
         <View style={styles.metin}>

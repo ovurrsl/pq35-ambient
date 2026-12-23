@@ -19,6 +19,7 @@ import {
   lock,
   maskeliEposta,
   rememberSession,
+  sunucudaKapat,
   unlock,
   yenidenDene,
   yenilenenAnahtariSakla,
@@ -30,6 +31,7 @@ import {
   cevrimdisiTercihiYaz,
   kilidiDogrula,
   kilitTercihi,
+  kilitTercihiYaz,
   type KilitSonucu,
 } from '@/lib/uygulama-kilidi';
 
@@ -87,13 +89,26 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 /**
  * Arka plana alınınca kilitlenmeden önce tanınan süre.
  * Kısa tutulur: uygulama kilidi tek kapı olduğu için (CLAUDE.md §7.1) burası uzun olamaz.
- * Amaç yalnızca Face ID diyaloğu veya kamera izni gibi kısa sistem kesintilerinde
- * kullanıcıyı gereksiz yere tekrar kilitlememek.
+ * Amaç yalnızca bir mesaja bakıp dönmek gibi kısa geçişlerde kullanıcıyı gereksiz yere
+ * tekrar kilitlememek. Uygulama ekrandayken açılan sistem pencereleri (Face ID, Apple ile
+ * giriş, izin soruları) hiç sayılmaz.
  */
 const LOCK_GRACE_MS = 15_000;
 
-/** Çıkışta sunucunun yanıtı en çok bu kadar beklenir; internet yoksa çıkış yine de olur. */
-const CIKIS_SURESI_MS = 4_000;
+/**
+ * Hesapla girilmişken kilit hep etkindir. Oturum kullanıcının Ayarlar'dan istemesi dışında
+ * bir sebeple düşerse bu koruma yerel kilide devredilir; aksi hâlde kilitli bir uygulama
+ * "Apple ile yeniden gir" → "Hesapsız devam et" ile hiçbir şey sorulmadan açılıyordu.
+ * Kullanıcı kilidi sonra Güvenlik ekranından kapatabilir.
+ */
+async function kilidiDevret(): Promise<void> {
+  try {
+    await kilitTercihiYaz(true);
+  } catch (hata) {
+    // Çıkışı engellemez: oturumu silmek, kilit tercihini yazmaktan daha önemli.
+    if (__DEV__) console.warn('[auth] kilit tercihi yazılamadı:', hata);
+  }
+}
 
 /** Hesapsız kullanımda açılacak durum: kilit tercihi açıksa önce doğrulama istenir. */
 async function hesapsizDurum(): Promise<AuthDurum> {
@@ -166,10 +181,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
 
     const abone = AppState.addEventListener('change', (yeni: AppStateStatus) => {
-      if (yeni !== 'active') {
+      // `inactive` sayılmaz: Face ID ya da Apple sayfası açıkken uygulama hâlâ ekrandadır.
+      if (yeni === 'background') {
         arkaPlanZamani.current ??= Date.now();
         return;
       }
+      if (yeni !== 'active') return;
       const baslangic = arkaPlanZamani.current;
       arkaPlanZamani.current = null;
       if (baslangic !== null && Date.now() - baslangic > LOCK_GRACE_MS) void kilitle();
@@ -197,18 +214,21 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         }
       } else if (olay === 'SIGNED_OUT' && d.ad === 'acik') {
         void forget();
-        setDurum({ ad: 'cikis', neden: 'anahtar-gecersiz' });
+        void kilidiDevret().then(() =>
+          setDurum({ ad: 'cikis', neden: 'anahtar-gecersiz' })
+        );
       }
     });
     return () => data.subscription.unsubscribe();
   }, []);
 
-  const sonucuIsle = useCallback((sonuc: UnlockResult): UnlockResult => {
+  const sonucuIsle = useCallback(async (sonuc: UnlockResult): Promise<UnlockResult> => {
     if (sonuc.kind === 'ok') {
       setDurum({ ad: 'acik', session: sonuc.session, saklandi: true });
     } else if (sonuc.kind === 'baglanti-yok') {
       setDurum({ ad: 'cevrimdisi', hesap: 'beklemede' });
     } else if (sonuc.kind === 'yeniden-giris') {
+      await kilidiDevret();
       setDurum({ ad: 'cikis', neden: 'anahtar-gecersiz' });
     }
     return sonuc;
@@ -225,12 +245,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const sonuc = await kilidiDogrula(await kilitYetenegi());
     // Cihazın parolası bile kalmadıysa kullanıcıyı dışarıda bırakmak yerine içeri
     // alırız: bu kilit bir sırrı korumuyor ve açacak başka bir yol yok.
-    if (sonuc.kind !== 'iptal') setDurum({ ad: 'cevrimdisi', hesap: 'yok' });
+    if (sonuc.kind !== 'iptal') {
+      // Doğrulama sürerken Apple girişi tamamlanmış olabilir; açılan oturum ezilmez.
+      setDurum((o) =>
+        o.ad === 'cevrimdisi-kilitli' ? { ad: 'cevrimdisi', hesap: 'yok' } : o
+      );
+    }
     return sonuc;
   }, []);
 
   const girisTamamlandi = useCallback(async (session: Session) => {
     const saklandi = await rememberSession(session, session.user.email ?? undefined);
+    if (!saklandi) await kilidiDevret();
     setDurum({ ad: 'acik', session, saklandi });
   }, []);
 
@@ -243,17 +269,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setDurum(await hesapsizDurum());
   }, []);
 
-  /**
-   * `scope: 'local'` bilerek: varsayılan `global` hesabın **bütün** cihazlardaki
-   * oturumunu kapatır, yani telefondan çıkmak iPad'i de düşürürdü.
-   */
   const cikisYap = useCallback(async () => {
-    // Önce işaret: `SIGNED_OUT` olayı bunu "oturum düştü" diye yorumlamasın.
+    const onceki = guncelDurum.current;
+    // Önce işaret: bu sırada gelen bir olay bunu "oturum düştü" diye yorumlamasın.
     guncelDurum.current = { ad: 'cikis', neden: null };
-    await Promise.race([
-      supabase.auth.signOut({ scope: 'local' }).catch(() => undefined),
-      new Promise((bitir) => setTimeout(bitir, CIKIS_SURESI_MS)),
-    ]);
+    if (onceki.ad === 'kilitli') await kilidiDevret();
+    if (onceki.ad === 'acik') sunucudaKapat(onceki.session);
     await forget();
     await cevrimdisiTercihiYaz(false);
     setDurum({ ad: 'cikis', neden: null });

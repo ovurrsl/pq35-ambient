@@ -10,7 +10,7 @@ import { aracDurumMetni, useBle } from '@/state/ble-context';
  * Araç ve telefonlar.
  *
  * Eskiden burada üç uydurma telefon ve "geçerli" görünen bir cihaz anahtarı vardı; silme
- * düğmeleri hiçbir yere bir şey göndermiyordu. Eşleşme listesi araçtaki kartta durur ve
+ * düğmeleri hiçbir yere bir şey göndermiyordu. Eşleşme listesi ışık denetleyicisinde durur ve
  * ancak oradan okunabilir; okunana kadar liste gösterilmez.
  */
 export default function CihazlarEkrani() {
@@ -45,20 +45,20 @@ export default function CihazlarEkrani() {
 
       <Grup baslik="Eşleşmiş telefonlar">
         <MetinRow>
-          Liste araçtaki kartta tutulur. Kart takılınca telefonları burada görüp tek tek
-          kaldırabileceksin.
+          Liste ışık denetleyicisinde tutulur. Denetleyici takılınca telefonları burada görüp tek
+          tek kaldırabileceksin.
         </MetinRow>
       </Grup>
 
       <Grup baslik="Bu cihazın eşleşmesini silmek">
-        <MetinRow no={1}>Sistem ayarlarında Bluetooth’u aç.</MetinRow>
+        <MetinRow no={1}>Ayarlar uygulamasında Bluetooth sayfasına gir.</MetinRow>
         <MetinRow no={2}>Listede PQ35-AMBIENT’in yanındaki bilgi düğmesine dokun.</MetinRow>
         <MetinRow no={3}>“Bu Aygıtı Unut” seçeneğine dokun.</MetinRow>
       </Grup>
 
       <Ayrinti baslik="Sahip ve misafir farkı">
-        Her telefon ayrı eşleşir ve ayrı yetki alır; yetkiyi araçtaki kart belirler. Misafir ışıkları
-        ve sahneleri kullanır; kilit, arama ve kodlama komutlarını kullanamaz, konum ve sürüş
+        Her telefon ayrı eşleşir ve ayrı yetki alır; yetkiyi ışık denetleyicisi belirler. Misafir
+        ışıkları ve sahneleri kullanır; kilit, arama ve kodlama komutlarını kullanamaz, konum ve sürüş
         kayıtlarını göremez.
       </Ayrinti>
     </Sayfa>

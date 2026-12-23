@@ -52,8 +52,13 @@ export default function OnayEkrani() {
               accessibilityLabel="Vazgeç"
               onPress={kapat}
               hitSlop={12}
+              // Çubuktaki yazı büyüyemez; büyük yazıda basılı tutunca sistem büyüğünü gösterir.
+              accessibilityShowsLargeContentViewer
+              accessibilityLargeContentTitle="Vazgeç"
               style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
-              <Metin renk="accent">Vazgeç</Metin>
+              <Metin renk="accent" numberOfLines={1} maxFontSizeMultiplier={1.3}>
+                Vazgeç
+              </Metin>
             </Pressable>
           ),
         }}
@@ -65,7 +70,7 @@ export default function OnayEkrani() {
           <DataRow etiket="Araç bağlantısı" deger={aracDurumMetni(arac)} />
         </Grup>
         <Bilgi ton="uyari" baslik="Komut gönderme henüz eklenmedi">
-          Araçtaki kartın yazılımı hazır olunca bu düğme açılacak.
+          Işık denetleyicisi hazır olunca bu düğme açılacak.
         </Bilgi>
       </Sayfa>
 

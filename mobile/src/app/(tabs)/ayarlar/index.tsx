@@ -115,10 +115,10 @@ function Hesap() {
   if (durum.ad === 'cevrimdisi' && durum.hesap === 'beklemede') {
     return (
       <>
-        <Bilgi ton="uyari" baslik="Sunucuya ulaşılamadı">
+        <Bilgi ton="uyari" baslik="Sunucuya ulaşılamadı" duyur={ulasilamadi}>
           {ulasilamadi
-            ? 'Yine ulaşılamadı. İnternet bağlantını denetle. Işık ayarları internetsiz de çalışır.'
-            : 'Oturumun duruyor; konum ve sürüş kayıtları bağlantı gelince açılır. Işık ayarları internetsiz de çalışır.'}
+            ? 'Yine ulaşılamadı. İnternet bağlantını denetle; uygulama kısa bir süre daha kendiliğinden dener. Işık ayarları internetsiz de çalışır.'
+            : 'Oturumun duruyor. Konum ve sürüş özetleri için internet gelince “Yeniden dene”ye dokun. Işık ayarları internetsiz de çalışır.'}
         </Bilgi>
         <Dugme
           tur="ikincil"
@@ -141,7 +141,7 @@ function Hesap() {
   }
 
   return (
-    <Grup baslik="Hesap" not="Hesap yalnızca konum geçmişi, sürüş kayıtları ve uzaktan erişim için gerekir.">
+    <Grup baslik="Hesap" not="Hesap yalnızca konum geçmişi, buluttaki sürüş özetleri ve uzaktan erişim için gerekir.">
       <MetinRow>Hesapsız kullanıyorsun. Işık ayarları ve araca bağlanma hesapsız çalışır.</MetinRow>
       <NavRow
         ikon="person.crop.circle.badge.plus"

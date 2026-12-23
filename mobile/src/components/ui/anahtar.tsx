@@ -14,7 +14,6 @@ export function Anahtar({
   onDegisim,
   kilitli = false,
   erisimEtiketi,
-  erisimIpucu,
   /**
    * AÇIK track'in rengi. Varsayılan `colors.ok` — "bu açık" demek. Yalnızca renk bir
    * **anlam** taşıdığında değiştir: olay anahtarlarında olayın kendi rengi (kapı kırmızısı,
@@ -27,7 +26,6 @@ export function Anahtar({
   kilitli?: boolean;
   /** Zorunlu: adı olmayan bir anahtarı ekran okuyucu yalnızca "açık" diye okur. */
   erisimEtiketi: string;
-  erisimIpucu?: string;
   acikRengi?: string;
 }) {
   const { colors } = useTheme();
@@ -35,7 +33,6 @@ export function Anahtar({
     <Switch
       accessibilityRole="switch"
       accessibilityLabel={erisimEtiketi}
-      accessibilityHint={erisimIpucu}
       accessibilityState={{ checked: deger, disabled: kilitli }}
       value={deger}
       onValueChange={onDegisim}

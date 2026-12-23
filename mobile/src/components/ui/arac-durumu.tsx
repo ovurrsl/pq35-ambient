@@ -64,7 +64,8 @@ export function AracDurumu({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${durum}. ${aciklama}`}
+      // Görünen düğme adı başta: Denetim Sesi'nde "Bağlan'a dokun" denince bulunur.
+      accessibilityLabel={`Bağlan. ${durum}. ${aciklama}`}
       accessibilityHint="Araca bağlanma ekranını açar"
       onPress={baglan}
       style={({ pressed }) => [

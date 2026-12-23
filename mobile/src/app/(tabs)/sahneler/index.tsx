@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
@@ -13,9 +12,9 @@ import {
   AYAR_NOTU,
   SAHNE_IDS,
   sahneIsiklari,
+  sahnedenDonulebilir,
   SAHNELER,
   seciliSahne,
-  type IsikAyarlari,
   type SahneId,
 } from '@/lib/ambiyans';
 import { useAmbiyans } from '@/state/ambiyans-context';
@@ -25,52 +24,38 @@ import { HIT_SIZE, SPACING } from '@/theme/tokens';
  * Sahneler: bütün bölgeleri tek dokunuşla değiştiren hazır düzenler.
  *
  * Sahne gerçekten uygulanır: Ambiyans ekranındaki renkler ve anahtarlar da değişir.
- * Eskiden yalnızca bu ekranda "Etkin" yazıyordu. Dokunuş kullanıcının kendi renklerini
- * değiştirdiği için dönüş yolu da burada durur.
+ * Dokunuş kullanıcının kendi renklerini değiştirdiği için dönüş yolu da burada durur ve
+ * uygulama kapansa da kaybolmaz.
  */
 export default function SahnelerEkrani() {
-  const { ayarlar, sahneyiUygula, isiklariGeriYukle } = useAmbiyans();
+  const { ayarlar, sahneyiUygula, sahnedenOnceyeDon } = useAmbiyans();
   const secili = seciliSahne(ayarlar);
-  const [onceki, setOnceki] = useState<IsikAyarlari | null>(null);
-
-  /** Sahne hâlâ duruyorsa ve dönmek gerçekten bir şey değiştirecekse. */
-  const donulebilir =
-    onceki !== null &&
-    secili !== null &&
-    seciliSahne({ ...ayarlar, ...onceki }) !== secili;
 
   const uygula = (id: SahneId): void => {
     if (id === secili) return;
     void Haptics.selectionAsync();
-    // Sahneden sahneye geçerken ilk ayar korunur; yalnızca kullanıcının kendi düzeni saklanır.
-    if (secili === null || onceki === null) setOnceki(ayarlar);
     sahneyiUygula(id);
   };
 
   return (
     <Sayfa>
       <Metin renk="muted" style={styles.giris}>
-        Sahne seçince bütün bölgelerin rengi ve parlaklığı birlikte değişir. Sonra bölgeleri tek
-        tek ayarlayabilirsin.
+        Sahne seçince hangi bölgelerin yanacağı, renkleri ve parlaklıkları birlikte değişir.
+        İstersen sonra her bölgeyi ayrıca ayarla.
       </Metin>
 
-      <View accessibilityRole="radiogroup" accessibilityLabel="Sahneler">
-        <Grup>
-          {SAHNE_IDS.map((id) => (
-            <SahneSatiri key={id} id={id} secili={id === secili} onSec={() => uygula(id)} />
-          ))}
-        </Grup>
-      </View>
+      <Grup>
+        {SAHNE_IDS.map((id) => (
+          <SahneSatiri key={id} id={id} secili={id === secili} onSec={() => uygula(id)} />
+        ))}
+      </Grup>
 
-      {donulebilir ? (
+      {sahnedenDonulebilir(ayarlar) ? (
         <Grup>
           <EylemRow
             ikon="arrow.uturn.backward"
-            baslik="Önceki ayarlarıma dön"
-            onPress={() => {
-              isiklariGeriYukle(onceki);
-              setOnceki(null);
-            }}
+            baslik="Sahneden önceki ayarlarıma dön"
+            onPress={sahnedenOnceyeDon}
           />
         </Grup>
       ) : null}
@@ -92,9 +77,9 @@ function SahneSatiri({
   const sahne = SAHNELER[id];
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole="button"
       accessibilityLabel={`${sahne.ad}. ${sahne.aciklama}`}
-      accessibilityState={{ checked: secili }}
+      accessibilityState={{ selected: secili }}
       onPress={onSec}
       style={({ pressed }) => [styles.satir, pressed && styles.basili]}>
       <KabinOnizleme isiklar={sahneIsiklari(id)} genislik={60} />

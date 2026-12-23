@@ -45,10 +45,11 @@ const PROMPT = 'PQ35 Ambient uygulamasını aç';
 /**
  * Sunucudan yanıt için beklenen en uzun süre.
  *
- * `auth-js` bağlantı hatasında yenilemeyi 30 saniyeye kadar kendi içinde tekrarlar; kilit
- * ekranında o kadar beklemek uygulamanın donduğunu düşündürür.
+ * `auth-js` bağlantı hatasında yenilemeyi 30 saniyeye kadar kendi içinde tekrarlar, yani
+ * internet yokken bu sürenin **tamamı** beklenir. Kısa tutulur: ışıklar ve araç bağlantısı
+ * internet istemez. Yanıt sonradan gelirse bulut kendiliğinden açılır.
  */
-const YANIT_SURESI_MS = 8_000;
+const YANIT_SURESI_MS = 2_500;
 
 /** Kilit açıldı ama sunucuya ulaşılamadı: yeniden denemek için bellekte tutulur. */
 let bekleyenAnahtar: string | null = null;
@@ -148,7 +149,7 @@ async function yenile(anahtar: string): Promise<UnlockResult> {
   saklaniyor = true;
 
   const yanit = await Promise.race([
-    supabase.auth.refreshSession({ refresh_token: anahtar }).catch(() => null),
+    oturumIste(anahtar).catch(() => null),
     new Promise<null>((bitir) => setTimeout(() => bitir(null), YANIT_SURESI_MS)),
   ]);
 
@@ -165,6 +166,21 @@ async function yenile(anahtar: string): Promise<UnlockResult> {
   if (__DEV__) console.warn('[kasa] anahtar reddedildi:', error?.message);
   await forget();
   return { kind: 'yeniden-giris' };
+}
+
+/** Anahtarla yeni oturum ister. `auth-js`'in iki iç davranışını hesaba katar. */
+async function oturumIste(anahtar: string) {
+  // Aynı anahtarla alınan son hata 60 saniye saklanır ve istek atılmadan geri verilir:
+  // internet geldiği hâlde "Yeniden dene" boşa çıkardı. Bellek boşken yerel çıkış yalnızca
+  // o kaydı siler, sunucuya gitmez.
+  sessionMemory.clear();
+  await supabase.auth.signOut({ scope: 'local' });
+
+  const iste = () => supabase.auth.refreshSession({ refresh_token: anahtar });
+  const ilk = await iste();
+  // Uygulama öne gelirken kendiliğinden başlayan bir yenilemeye denk gelindiyse, kilit
+  // belleği sildiği için onun sonucu atılır. Bu bir bağlantı hatası değildir.
+  return ilk.error && isAuthRefreshDiscardedError(ilk.error) ? iste() : ilk;
 }
 
 /**
@@ -186,6 +202,19 @@ function gecici(hata: AuthError): boolean {
 export function lock(): void {
   bekleyenAnahtar = null;
   sessionMemory.clear();
+}
+
+/**
+ * Oturumu sunucuda da kapatır. Yanıt beklenmez: internet yoksa çıkış yine olur.
+ *
+ * `auth.signOut` bilerek kullanılmıyor. O, yanıt gelince **o anda** bellekte olan oturumu
+ * siler; yavaş bağlantıda bu, çıkıştan sonra yeniden açılan oturum oluyordu.
+ *
+ * `local`: varsayılan `global` hesabın bütün cihazlardaki oturumunu kapatır, yani telefondan
+ * çıkmak iPad'i de düşürürdü.
+ */
+export function sunucudaKapat(session: Session): void {
+  void supabase.auth.admin.signOut(session.access_token, 'local').catch(() => undefined);
 }
 
 /** Çıkış. Korumalı girdi silinir; bir daha Face ID ile açılacak bir şey kalmaz. */

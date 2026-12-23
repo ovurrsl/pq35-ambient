@@ -28,15 +28,25 @@ function AuthGate() {
 
   // Kilit açılınca ya da giriş bitince kullanıcı bıraktığı sekmeye döner.
   const sonSekme = useRef<SekmeYolu>('/bolgeler');
+  /** Kilit, doğrulama kodu girilirken araya girdi: kod başka bir uygulamadan alınır. */
+  const yarimDogrulama = useRef(false);
 
   useEffect(() => {
     const kok = sekmeKoku(pathname);
     if (kok) sonSekme.current = kok;
 
     const hedef = yonlendir(durum.ad, pathname);
-    if (hedef === 'kilit') router.replace('/(auth)/kilit');
-    else if (hedef === 'giris') router.replace('/(auth)/giris');
-    else if (hedef === 'sekmeler') router.dismissTo(sonSekme.current);
+    if (hedef === 'kilit') {
+      yarimDogrulama.current = pathname === '/dogrulama';
+      router.replace('/(auth)/kilit');
+    } else if (hedef === 'giris') {
+      router.replace('/(auth)/giris');
+    } else if (hedef === 'sekmeler') {
+      const kodaDon = yarimDogrulama.current && durum.ad === 'cevrimdisi';
+      yarimDogrulama.current = false;
+      if (kodaDon) router.replace('/(auth)/dogrulama');
+      else router.dismissTo(sonSekme.current);
+    }
   }, [durum, pathname, router]);
 
   // Durum bilinmeden hiçbir ekran çizilmez: aksi hâlde kilitli bir uygulama açılırken

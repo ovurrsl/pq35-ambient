@@ -10,6 +10,8 @@ import { Metin } from './metin';
 const ADIM = 5;
 const TUTAMAK = 28;
 
+const hicbirSey = (): void => {};
+
 function sinirla(deger: number): number {
   return Math.min(100, Math.max(0, Math.round(deger)));
 }
@@ -37,14 +39,16 @@ export function YuzdeKaydiraci({
   renk?: string;
   kilitli?: boolean;
 }) {
-  const { colors } = useTheme();
+  const { colors, a11y } = useTheme();
   const [genislik, setGenislik] = useState(0);
 
   const yaz = (yeni: number): void => {
     if (yeni !== deger) onDegisti(yeni);
   };
   const konumdan = (x: number): void => {
-    if (genislik > 0) yaz(sinirla((x / genislik) * 100));
+    // Tutamak uçlarda içeride kaldığı için dokunuş da onun merkezinin gezdiği aralıkla
+    // ölçülür; yoksa tutamağa dokunmak bile değeri birkaç puan oynatıyordu.
+    if (genislik > TUTAMAK) yaz(sinirla(((x - TUTAMAK / 2) / (genislik - TUTAMAK)) * 100));
   };
 
   const jest = Gesture.Exclusive(
@@ -72,8 +76,9 @@ export function YuzdeKaydiraci({
       accessibilityLabel={etiket}
       accessibilityState={{ disabled: kilitli }}
       accessibilityValue={{ min: 0, max: 100, now: deger, text: `yüzde ${deger}` }}
-      accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={adimla}
+      // Boş bırakılsaydı iOS çift dokunuşu rayın ortasına iletir, değer %50 olurdu.
+      onAccessibilityTap={hicbirSey}
       style={styles.kap}>
       <View style={styles.ust}>
         <Metin renk={kilitli ? 'muted' : 'text'} style={styles.etiket}>
@@ -83,7 +88,17 @@ export function YuzdeKaydiraci({
       </View>
       <GestureDetector gesture={jest}>
         <View style={styles.dokunma} onLayout={(o) => setGenislik(o.nativeEvent.layout.width)}>
-          <View style={[styles.ray, { backgroundColor: colors.line }]} />
+          {/* Kontrastı Artır açıkken boş kısım içi boş çizilir; dolu kısımla karışmaz. */}
+          <View
+            style={[
+              styles.ray,
+              styles.bosRay,
+              {
+                borderColor: colors.line,
+                backgroundColor: a11y.increaseContrast ? 'transparent' : colors.line,
+              },
+            ]}
+          />
           <View
             style={[
               styles.ray,
@@ -101,7 +116,7 @@ export function YuzdeKaydiraci({
                 // Uçlarda dışarı taşmasın diye tutamak, genişliği kadar içeriden gider.
                 left: Math.max(0, genislik - TUTAMAK) * (deger / 100),
                 backgroundColor: kilitli ? colors.muted : '#FFFFFF',
-                borderColor: colors.line,
+                borderColor: colors.dim,
               },
             ]}
           />
@@ -122,11 +137,12 @@ const styles = StyleSheet.create({
   etiket: { flexShrink: 1 },
   dokunma: { height: HIT_SIZE, justifyContent: 'center' },
   ray: { position: 'absolute', left: 0, right: 0, height: 6, borderRadius: RADIUS.pill },
+  bosRay: { borderWidth: 1 },
   tutamak: {
     position: 'absolute',
     width: TUTAMAK,
     height: TUTAMAK,
     borderRadius: RADIUS.pill,
-    borderWidth: StyleSheet.hairlineWidth,
+    borderWidth: 1,
   },
 });

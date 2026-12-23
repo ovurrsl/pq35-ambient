@@ -8,7 +8,8 @@ import { Ayrinti, Bilgi } from '@/components/ui/bilgi';
 import { Dugme } from '@/components/ui/dugme';
 import { Metin } from '@/components/ui/metin';
 import { Sayfa } from '@/components/ui/sayfa';
-import { kilitOznesi, kilitYetenegi, type KilitYetenegi } from '@/lib/biyometri';
+import { useKilitYetenegi } from '@/hooks/use-kilit-yetenegi';
+import { kilitOznesi } from '@/lib/biyometri';
 import { yapilandirildi } from '@/lib/env';
 import { appleHatasi, authHatasi } from '@/lib/hata-metni';
 import { supabase } from '@/lib/supabase';
@@ -49,16 +50,13 @@ export default function GirisEkrani() {
   const [calisiyor, setCalisiyor] = useState(false);
   /** `null`: henüz bilinmiyor. */
   const [appleVar, setAppleVar] = useState<boolean | null>(null);
-  const [kilit, setKilit] = useState<KilitYetenegi | null>(null);
+  const { kilit } = useKilitYetenegi();
 
   const ayarlardan = durum.ad === 'cevrimdisi';
   const neden = durum.ad === 'cikis' && durum.neden ? NEDENLER[durum.neden] : null;
 
   useEffect(() => {
     let etkin = true;
-    void kilitYetenegi().then((y) => {
-      if (etkin) setKilit(y);
-    });
     AppleAuthentication.isAvailableAsync()
       .catch(() => false)
       .then((v) => {
@@ -114,6 +112,12 @@ export default function GirisEkrani() {
     }
   }, [oturumuTamamla]);
 
+  /** Durum değişince bu ekran da açık kalabildiği için geçiş burada yapılır. */
+  const hesapsizGec = useCallback(async () => {
+    await cevrimdisiDevamEt();
+    router.dismissTo('/(tabs)/bolgeler');
+  }, [cevrimdisiDevamEt, router]);
+
   const appleKullanilabilir = yapilandirildi && appleVar === true;
 
   return (
@@ -129,8 +133,8 @@ export default function GirisEkrani() {
         <Metin tur="baslik">{ayarlardan ? 'Hesabınla gir' : 'PQ35 Ambient'}</Metin>
         <Metin renk="muted">
           {ayarlardan
-            ? 'Hesap; konum geçmişi, sürüş kayıtları ve uzaktan erişim için gerekir.'
-            : 'Işıkları ayarlamak için hesap gerekmez. Hesap; konum geçmişi, sürüş kayıtları ve uzaktan erişim içindir.'}
+            ? 'Hesap; konum geçmişi, buluttaki sürüş özetleri ve uzaktan erişim için gerekir.'
+            : 'Işıkları ayarlamak için hesap gerekmez. Hesap; konum geçmişi, buluttaki sürüş özetleri ve uzaktan erişim içindir.'}
         </Metin>
       </View>
 
@@ -176,7 +180,7 @@ export default function GirisEkrani() {
             baslik="Hesapsız devam et"
             erisimIpucu="Hesabı sonra Ayarlar’dan ekleyebilirsin"
             kilitli={calisiyor}
-            onPress={() => void cevrimdisiDevamEt()}
+            onPress={() => void hesapsizGec()}
           />
         )}
       </View>
@@ -190,9 +194,11 @@ export default function GirisEkrani() {
       <View>
         {yapilandirildi ? (
           <Ayrinti baslik="Giriş nasıl çalışıyor?">
-            {`Şifre oluşturulmaz ve sorulmaz: kimliğini Apple doğrular, sunucu da Apple’ın imzasını denetler. Hesabında iki adımlı doğrulama açıksa ayrıca 6 haneli kod istenir. Oturum anahtarın bu cihazın Keychain’inde saklanır; sonraki açılışlarda ${
-              kilit ? kilitOznesi(kilit) : 'cihaz kilidi'
-            } onu açar.`}
+            {`Şifre oluşturulmaz ve sorulmaz: kimliğini Apple doğrular, sunucu da Apple’ın imzasını denetler. Hesabında iki adımlı doğrulama açıksa ayrıca 6 haneli kod istenir.${
+              kilit?.saklanabilir
+                ? ` Oturum anahtarın bu cihazın Keychain’inde saklanır; sonraki açılışlarda ${kilitOznesi(kilit)} onu açar.`
+                : ''
+            }`}
           </Ayrinti>
         ) : (
           <Dugme

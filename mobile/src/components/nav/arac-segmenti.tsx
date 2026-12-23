@@ -26,8 +26,6 @@ export function AracSegmentKontrolu({ aktif }: { aktif: AracSegmenti }) {
   const router = useRouter();
   return (
     <Segment
-      rol="sekme"
-      etiket="Araç bölümleri"
       secenekler={SEGMENTLER}
       secili={aktif}
       onSec={(id) => router.replace(ROTALAR[id])}

@@ -78,11 +78,11 @@ function BolgeDetay({ id }: { id: ZoneId }) {
 
       {ayarlar.sistemAcik ? null : (
         <Bilgi baslik="Ambiyans ışıkları kapalı">
-          Seçimlerin saklanır. Işıkları ana ekrandan açınca bu bölge de yanar.
+          Seçimlerin saklanır. Açmak için Bölgeler sekmesindeki “Ambiyans ışıkları” anahtarını kullan.
         </Bilgi>
       )}
 
-      <Grup>
+      <Grup not={`Işık, genel parlaklıkla (%${ayarlar.parlaklik}) birlikte kısılır.`}>
         <View style={styles.kabin}>
           <KabinOnizleme isiklar={yananIsiklar(ayarlar)} vurgu={id} genislik={104} />
         </View>
@@ -109,10 +109,8 @@ function BolgeDetay({ id }: { id: ZoneId }) {
         }>
         <View style={styles.renkler}>
           <Metin>{renkAdi}</Metin>
-          <View
-            accessibilityRole="radiogroup"
-            accessibilityLabel="Renk"
-            style={styles.palet}>
+          {/* Akıllı Ters Çevir renkleri çevirmesin: kullanıcı ışığın rengini seçiyor. */}
+          <View accessibilityIgnoresInvertColors style={styles.palet}>
             {HAZIR_RENKLER.map((r) => (
               <RenkKaresi
                 key={r.deger}
@@ -160,7 +158,7 @@ function BolgeDetay({ id }: { id: ZoneId }) {
 function BolgeBulunamadi() {
   const router = useRouter();
   return (
-    <Sayfa ortala>
+    <Sayfa>
       <Metin tur="altBaslik" accessibilityRole="header" style={styles.ortali}>
         Böyle bir bölge yok
       </Metin>
@@ -184,9 +182,9 @@ function RenkKaresi({
   const { colors } = useTheme();
   return (
     <Pressable
-      accessibilityRole="radio"
+      accessibilityRole="button"
       accessibilityLabel={secenek.ad}
-      accessibilityState={{ checked: secili }}
+      accessibilityState={{ selected: secili }}
       onPress={() => {
         if (secili) return;
         void Haptics.selectionAsync();
@@ -196,7 +194,7 @@ function RenkKaresi({
         styles.renk,
         {
           backgroundColor: secenek.deger,
-          borderColor: secili ? colors.text : colors.line,
+          borderColor: secili ? colors.text : colors.dim,
           borderWidth: secili ? 3 : 1,
           opacity: pressed ? 0.6 : 1,
         },

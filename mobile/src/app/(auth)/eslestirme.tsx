@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Linking, StyleSheet, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
-import { Ayrinti, Bilgi } from '@/components/ui/bilgi';
+import { Ayrinti, Bilgi, ekranOkuyucuyaSoyle } from '@/components/ui/bilgi';
 import { Card, Grup } from '@/components/ui/card';
 import { Dugme } from '@/components/ui/dugme';
 import { Metin } from '@/components/ui/metin';
@@ -45,8 +45,8 @@ export default function EslestirmeEkrani() {
       <Metin tur="baslik">Araca bağlan</Metin>
       {arac === 'bagli' ? (
         <>
-          <Bilgi ton="tamam" baslik="Araca bağlandın">
-            iPhone eşleşme isteği gösterirse onayla. Sonraki bağlantılarda yeniden sorulmaz.
+          <Bilgi ton="tamam" baslik="Araca bağlandın" duyur>
+            Eşleşme isteği çıkarsa onayla. Sonraki bağlantılarda yeniden sorulmaz.
           </Bilgi>
           <Dugme baslik="Bitti" onPress={kapat} />
         </>
@@ -123,13 +123,18 @@ function CihazArama({ hazir }: { hazir: boolean }) {
 
   const mesgul = araniyor || baglanilan !== null;
 
+  const sayi = cihazlar.length;
+  useEffect(() => {
+    if (sayi > 0) ekranOkuyucuyaSoyle(`${sayi} cihaz bulundu`);
+  }, [sayi]);
+
   return (
     <>
-      <Metin renk="muted">Aracın kontağını aç ve araca yaklaş.</Metin>
+      <Metin renk="muted">Işık denetleyicisi araca takılı olmalı. Kontağı aç ve araca yaklaş.</Metin>
 
       {mesgul ? (
         <Card>
-          <View style={styles.durum} accessible accessibilityLiveRegion="polite">
+          <View style={styles.durum} accessible>
             <ActivityIndicator color={colors.accent} />
             <Metin style={styles.durumMetin}>
               {baglanilan ? 'Bağlanılıyor…' : 'Araç aranıyor…'}
@@ -153,7 +158,7 @@ function CihazArama({ hazir }: { hazir: boolean }) {
 
       {hata ? <Bilgi ton="hata">{hata}</Bilgi> : null}
       {!mesgul && !hata && cihazlar.length === 0 ? (
-        <Bilgi baslik="Araç bulunamadı">
+        <Bilgi baslik="Araç bulunamadı" duyur>
           Kontak açık mı ve ışık denetleyicisi takılı mı, kontrol et. Sonra yeniden ara.
         </Bilgi>
       ) : null}
@@ -166,7 +171,7 @@ function CihazArama({ hazir }: { hazir: boolean }) {
       )}
 
       <Ayrinti>
-        Şifreleme ve eşleşme araçtaki kartta (ESP32) yapılır; kart istediğinde eşleşme sorusunu iOS gösterir. iOS uygulamalara Bluetooth adresini vermez ve adresi düzenli olarak değiştirir, bu yüzden listede adres yoktur. Bu cihazın yetkisini (sahip ya da misafir) kart belirler.
+        Şifreleme ve eşleşme ışık denetleyicisinde (ESP32) yapılır; denetleyici isteyince eşleşme sorusunu iOS gösterir. iOS uygulamalara Bluetooth adresini vermez ve adresi düzenli olarak değiştirir, bu yüzden listede adres yoktur. Bu cihazın yetkisini (sahip ya da misafir) denetleyici belirler.
       </Ayrinti>
     </>
   );

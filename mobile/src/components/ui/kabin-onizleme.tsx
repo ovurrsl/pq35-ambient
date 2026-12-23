@@ -58,6 +58,7 @@ export function KabinOnizleme({
   return (
     <View
       accessibilityElementsHidden
+      accessibilityIgnoresInvertColors
       importantForAccessibility="no-hide-descendants"
       style={[
         styles.kabin,

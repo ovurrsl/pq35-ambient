@@ -4,7 +4,7 @@ import { useTheme } from '@/theme/theme-provider';
 import { stackSecenekleri } from '@/theme/stack-secenekleri';
 
 /**
- * Ayarlar sekmesinin `Stack`i — Güvenlik ve Cihazlar (CLAUDE.md §7.1).
+ * Ayarlar sekmesinin `Stack`i — Güvenlik ile Araç ve telefonlar (CLAUDE.md §7.1).
  *
  * Bu `Stack` eskiden kök `Stack`in altındaydı, yani sekme çubuğunun kardeşiydi;
  * Güvenlik'e girildiğinde çubuk kapanıyordu. Artık sekmenin içinde
@@ -16,7 +16,7 @@ export default function AyarlarLayout() {
     <Stack screenOptions={stackSecenekleri(colors, 'Ayarlar')}>
       <Stack.Screen name="index" options={{ title: 'Ayarlar' }} />
       <Stack.Screen name="guvenlik" options={{ title: 'Güvenlik' }} />
-      <Stack.Screen name="cihazlar" options={{ title: 'Cihazlar' }} />
+      <Stack.Screen name="cihazlar" options={{ title: 'Araç ve telefonlar' }} />
     </Stack>
   );
 }

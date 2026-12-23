@@ -25,8 +25,7 @@ export default function OlaylarEkrani() {
   return (
     <Sayfa>
       <Metin renk="muted" style={styles.giris}>
-        Araçta bir şey olduğunda seçtiğin bölgeler kısa süre tepki verir. Bölgeleri seçmek için
-        olaya dokun.
+        Araçta bir şey olduğunda seçtiğin bölgeler tepki verir. Bölgeleri seçmek için olaya dokun.
       </Metin>
 
       {OLAY_IDS.map((id) => (
@@ -39,10 +38,10 @@ export default function OlaylarEkrani() {
       ))}
 
       <Bilgi baslik="İki olay aynı anda olursa">
-        Önce geri vites, sonra kapı, sonra sinyal, en son yüksek devir gösterilir.
+        Sırada önde olan kazanır: geri vites, kapı, sinyal, yüksek devir.
       </Bilgi>
 
-      <AracDurumu aciklama="Seçimlerin bu cihazda saklanır. Olaylar, denetleyici araca takılınca çalışmaya başlar." />
+      <AracDurumu aciklama="Seçimlerin bu cihazda saklanır. Olaylar henüz çalışmıyor; araç sinyalleri çözülüp ışıklara gönderme eklenince başlayacak." />
 
       <Ayrinti>
         Olaylar aracın konfor hattından yalnızca dinlenir. Kapı, sinyal, geri vites, far ve kilit
@@ -74,7 +73,7 @@ function OlayGrubu({
         accessibilityRole="button"
         accessibilityLabel={`${olay.ad}. ${olay.etki} ${ozet}`}
         accessibilityHint={acik ? 'Bölge seçimini kapatır' : 'Bölge seçimini açar'}
-        accessibilityState={{ expanded: acik }}
+        accessibilityValue={{ text: acik ? 'Genişletildi' : 'Daraltıldı' }}
         onPress={onDokun}
         style={({ pressed }) => [styles.baslik, pressed && styles.basili]}>
         <View style={[styles.nokta, { backgroundColor: olay.renk }]} />

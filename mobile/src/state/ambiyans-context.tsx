@@ -12,11 +12,11 @@ import { AppState } from 'react-native';
 
 import {
   ambiyansiCoz,
-  sahneAyarlari,
+  sahnedenDon,
+  sahneyeGec,
   VARSAYILAN_AMBIYANS,
   type AmbiyansAyarlari,
   type BolgeAyari,
-  type IsikAyarlari,
   type OlayId,
   type SahneId,
 } from '@/lib/ambiyans';
@@ -45,7 +45,7 @@ interface AmbiyansContextValue {
   olayBolgesiniAyarla: (olay: OlayId, bolge: ZoneId, acik: boolean) => void;
   sahneyiUygula: (id: SahneId) => void;
   /** Sahneden önceki ışıklara döner; olay seçimleri ve genel parlaklık değişmez. */
-  isiklariGeriYukle: (onceki: IsikAyarlari) => void;
+  sahnedenOnceyeDon: () => void;
 }
 
 const Ctx = createContext<AmbiyansContextValue | null>(null);
@@ -138,9 +138,8 @@ export function AmbiyansProvider({ children }: { children: ReactNode }) {
           const kalan = o.olaylar[olay].filter((b) => b !== bolge);
           return { ...o, olaylar: { ...o.olaylar, [olay]: acik ? [...kalan, bolge] : kalan } };
         }),
-      sahneyiUygula: (id) => degistir((o) => ({ ...o, ...sahneAyarlari(id, o) })),
-      isiklariGeriYukle: ({ sistemAcik, bolgeler }) =>
-        degistir((o) => ({ ...o, sistemAcik, bolgeler })),
+      sahneyiUygula: (id) => degistir((o) => sahneyeGec(o, id)),
+      sahnedenOnceyeDon: () => degistir(sahnedenDon),
     }),
     [ayarlar, degistir]
   );

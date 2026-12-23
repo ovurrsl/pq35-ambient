@@ -28,7 +28,8 @@ export default function KonumEkrani() {
           Konum bilinmiyor
         </Metin>
         <Metin renk="muted" style={styles.ortali}>
-          Konum modülü ve SIM kart araca takılınca aracın yeri burada haritada görünecek.
+          Konum modülü ve SIM kart araca takılınca ve hesabınla girince aracın yeri burada haritada
+          görünecek.
         </Metin>
       </Card>
 

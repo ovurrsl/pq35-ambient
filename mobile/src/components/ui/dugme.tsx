@@ -64,7 +64,7 @@ export function Dugme({
       accessibilityRole="button"
       accessibilityLabel={metin}
       accessibilityHint={erisimIpucu}
-      accessibilityState={{ disabled: kapali, busy: calisiyor }}
+      accessibilityState={{ disabled: kapali }}
       disabled={kapali}
       onPress={onPress}
       style={({ pressed }) => [

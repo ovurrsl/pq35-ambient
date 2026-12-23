@@ -37,7 +37,7 @@ export default function HavaDengeEkrani() {
         <DataRow etiket="Ön ve arka basınç dağılımı" deger={null} yok="Ayarlanmadı" />
         <ToggleRow
           baslik="Yüke göre seviyele"
-          altBaslik="Yolcu ve bagaj varken araç düz durur. Virajda ve frende durur"
+          altBaslik="Yolcu ve bagaj varken aracı düz tutar. Virajda ve frende devre dışı kalır"
           deger={false}
           onDegisim={hicbirSey}
           kilitli

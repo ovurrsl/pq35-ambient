@@ -2,361 +2,151 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<title>Uygulama — CAN Olayı ve Bölge Eşlemesi</title>
+<title>Uygulama — CAN olayları</title>
 <script src="./support.js"></script>
 </head>
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
 <style>
-:root{
---bg:#0B0F14; --surface:#131A22; --surface-2:#1B2430; --line:#2A3746;
---text:#E8EEF4; --muted:#93A2B3; --dim:#6E7C8C;
---z1:#4CC2FF; --z2:#B98BFF; --z3:#46D98A; --z4:#FF9F45;
---z5:#5B8DEF; --z6:#FF7BB0; --z7:#3FD9C7;
---ev-door:#FF5A5A; --ev-turn:#FFB300; --ev-rev:#8296AA; --ev-red:#FF4D7E;
---komfort:#F4A261; --antriebs:#E5533D; --info:#7C8798;
---pwr:#FF6A4D; --gnd:#A98C6B; --ble:#B08CFF; --v2:#6FA0FF;
---ok:#3FD98A; --warn:#FFB020; --danger:#FF5A5A;
-}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:"IBM Plex Sans",system-ui,sans-serif;
--webkit-font-smoothing:antialiased;}
-a{color:var(--z1);} a:hover{color:#8FD9FF;}
-h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-0.01em;}
-code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
-button{font-family:inherit;}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:-1px;padding:0;border:0;}
+body{margin:0;background:#0B0F14;color:#E8EEF4;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:#2E9BD6;text-decoration:none;} a:hover{color:#2E9BD6;}
+.v{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;min-height:0;flex-shrink:0;position:relative;}
+.t{margin:0;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;}
+a:focus-visible{outline:2px solid #2E9BD6;outline-offset:2px;}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; background: #0B0F14; position: relative; overflow: hidden; font-size: 15px;">
-
-  <!-- BAŞLIK -->
-  <div style="padding: 18px 16px 10px; display: flex; flex-direction: column; gap: 4px; flex-shrink: 0;">
-    <h1 style="font-size: 26px; line-height: 1.1; font-weight: 700; color: #E8EEF4;">Olaylar</h1>
-    <div style="font-size: 12px; color: #93A2B3;">Komfort-CAN tetikleyicileri → bölgeler</div>
+<div style="width: 390px; height: 1384px; box-sizing: border-box; display: flex; flex-direction: column; background: #0B0F14; position: relative; overflow: hidden; font-size: 17px;">
+  <div aria-hidden="true" style="height: 54px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 30px 8px 44px; box-sizing: border-box;">
+    <span style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">9:41</span>
+    <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.5" y="0.5" width="23" height="12" rx="3.6" stroke="#93A2B3"></rect><rect x="2" y="2" width="20" height="9" rx="2.4" fill="#E8EEF4"></rect><path d="M25 4.5v4c.9-.3 1.5-1.100 1.500-2s-.6-1.700-1.500-2z" fill="#93A2B3"></path></svg>
   </div>
-
-  <!-- İÇERİK -->
-  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 0 16px 6px; display: flex; flex-direction: column; gap: 9px;">
-
-    <!-- DİNLEME BİLGİSİ -->
-    <div style="display: flex; align-items: flex-start; gap: 9px; background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 16px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 8px 12px; flex-shrink: 0;">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F4A261" stroke-width="1.9" stroke-linecap="round" style="margin-top: 2px; flex-shrink: 0;" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.5M12 7.6v0.1"></path></svg>
-      <div style="font-size: 12px; line-height: 1.45; color: #E8EEF4;">Yalnızca dinler — <span class="mono" style="font-size: 11px; color: #E8EEF4;">Komfort-CAN · LISTEN-ONLY · 100 kbps</span>. ID'ler araçta log ile bulunacak.</div>
-    </div>
-
-    <!-- ÖNCELİK -->
-    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0;">
-      <h2 style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #93A2B3;">Öncelik sırası</h2>
-      <div style="display: flex; align-items: center; gap: 4px; flex-wrap: nowrap;">
-        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #E8EEF4; background: #1B2430; border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 4px 7px; white-space: nowrap;"><span class="mono" style="color: #E8EEF4;">1</span>Geri vites</span>
-        <span class="mono" style="font-size: 11px; color: #6E7C8C;">&gt;</span>
-        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #E8EEF4; background: #1B2430; border: 1px solid #FF5A5A; border-radius: 999px; padding: 4px 7px; white-space: nowrap;"><span class="mono" style="color: #FF5A5A;">2</span>Kapı</span>
-        <span class="mono" style="font-size: 11px; color: #6E7C8C;">&gt;</span>
-        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #E8EEF4; background: #1B2430; border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 4px 7px; white-space: nowrap;"><span class="mono" style="color: #E8EEF4;">3</span>Sinyal</span>
-        <span class="mono" style="font-size: 11px; color: #6E7C8C;">&gt;</span>
-        <span style="display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 600; color: #E8EEF4; background: #1B2430; border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 4px 7px; white-space: nowrap;"><span class="mono" style="color: #E8EEF4;">4</span>Redline</span>
-      </div>
-    </div>
-
-    <!-- OLAY LİSTESİ -->
-    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 0 12px; display: flex; flex-direction: column; flex-shrink: 0;">
-
-      <!-- KAPI AÇIK -->
-      <div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <span style="font-size: 15px; font-weight: 600; color: #E8EEF4;">Kapı açık</span>
-          <span style="font-size: 11px; font-weight: 500; color: #FF5A5A; background: rgba(255,90,90,0.12); border: 1px solid #FF5A5A; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">kırmızı sabit</span>
+  <h1 class="t" style="padding: 8px 16px 12px; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 0.4px; color: #E8EEF4;">Olaylar</h1>
+  <div class="v" style="flex-grow: 0; align-items: center; padding: 0 16px 24px;">
+      <div class="v" style="gap: 22px; width: 100%; max-width: 680px;">
+        <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #93A2B3; padding: 0px 16px;">Araçta bir şey olduğunda seçtiğin bölgeler tepki verir. Bölgeleri seçmek için olaya dokun.</div>
+        <div class="v" style="gap: 8px;">
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div role="button" aria-label="Geri vites. Kabin ışıkları kararır. Bütün bölgeler" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="width: 12px; height: 12px; background-color: #8296AA; border-radius: 6px;"></div>
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Geri vites</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Kabin ışıkları kararır.</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #E8EEF4;">Bütün bölgeler</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7F8B9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+              </div>
+            </div>
+          </div>
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span class="mono" style="font-size: 11px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">kapı</span>
-          <span style="display: flex; align-items: center; gap: 4px;">
-            <label for="olaylar-kapi-z1" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z1" aria-label="Kapı açık olayı Z1 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #4CC2FF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z1</span>
-            </label>
-            <label for="olaylar-kapi-z2" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z2" aria-label="Kapı açık olayı Z2 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #B98BFF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z2</span>
-            </label>
-            <label for="olaylar-kapi-z3" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z3" aria-label="Kapı açık olayı Z3 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z3</span>
-            </label>
-            <label for="olaylar-kapi-z4" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z4" aria-label="Kapı açık olayı Z4 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z4</span>
-            </label>
-            <label for="olaylar-kapi-z5" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer; margin-left: 4px;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z5" aria-label="Kapı açık olayı Z5 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z5</span>
-            </label>
-            <label for="olaylar-kapi-z6" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z6" aria-label="Kapı açık olayı Z6 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z6</span>
-            </label>
-            <label for="olaylar-kapi-z7" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kapi-z7" aria-label="Kapı açık olayı Z7 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z7</span>
-            </label>
-          </span>
+        <div class="v" style="gap: 8px;">
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div role="button" aria-label="Kapı açık. Kapı açık kaldığı sürece kırmızı yanar. Sol kapı, Sağ kapı" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="width: 12px; height: 12px; background-color: #FF5A5A; border-radius: 6px;"></div>
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Kapı açık</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Kapı açık kaldığı sürece kırmızı yanar.</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #E8EEF4;">Sol kapı, Sağ kapı</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7F8B9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div style="height: 1px; background: #2A3746;"></div>
-
-      <!-- SİNYAL -->
-      <div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <span style="font-size: 15px; font-weight: 600; color: #E8EEF4;">Sinyal</span>
-          <span style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: rgba(255,179,0,0.12); border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap;">kayan sarı</span>
+        <div class="v" style="gap: 8px;">
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div role="button" aria-label="Sinyal. Araç sinyaliyle aynı anda sarı ışık kayar. Sol kapı, Sağ kapı, Arka sol yan panel, Arka sağ yan panel" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="width: 12px; height: 12px; background-color: #FFB300; border-radius: 6px;"></div>
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Sinyal</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Araç sinyaliyle aynı anda sarı ışık kayar.</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #E8EEF4;">Sol kapı, Sağ kapı, Arka sol yan panel, Arka sağ yan panel</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7F8B9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+              </div>
+            </div>
+          </div>
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span class="mono" style="font-size: 11px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">flaşör</span>
-          <span style="display: flex; align-items: center; gap: 4px;">
-            <label for="olaylar-sinyal-z1" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z1" aria-label="Sinyal olayı Z1 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #4CC2FF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z1</span>
-            </label>
-            <label for="olaylar-sinyal-z2" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z2" aria-label="Sinyal olayı Z2 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #B98BFF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z2</span>
-            </label>
-            <label for="olaylar-sinyal-z3" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z3" aria-label="Sinyal olayı Z3 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z3</span>
-            </label>
-            <label for="olaylar-sinyal-z4" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z4" aria-label="Sinyal olayı Z4 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z4</span>
-            </label>
-            <label for="olaylar-sinyal-z5" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer; margin-left: 4px;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z5" aria-label="Sinyal olayı Z5 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #5B8DEF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z5</span>
-            </label>
-            <label for="olaylar-sinyal-z6" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z6" aria-label="Sinyal olayı Z6 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF7BB0; color: #0B0F14; font-size: 11px; font-weight: 700;">Z6</span>
-            </label>
-            <label for="olaylar-sinyal-z7" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-sinyal-z7" aria-label="Sinyal olayı Z7 bölgesini sürsün">
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: transparent; border: 1px solid #2A3746; color: #6E7C8C; box-sizing: border-box; font-size: 11px; font-weight: 700;">Z7</span>
-            </label>
-          </span>
+        <div class="v" style="gap: 8px;">
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div role="button" aria-label="Yüksek devir. Devir sınırına yaklaşınca ışıklar uyarır. Bütün bölgeler" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="width: 12px; height: 12px; background-color: #FF4D7E; border-radius: 6px;"></div>
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Yüksek devir</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Devir sınırına yaklaşınca ışıklar uyarır.</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #E8EEF4;">Bütün bölgeler</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7F8B9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+              </div>
+            </div>
+          </div>
         </div>
-      </div>
-      <div style="height: 1px; background: #2A3746;"></div>
-
-      <!-- GERİ VİTES -->
-      <div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <span style="font-size: 15px; font-weight: 600; color: #E8EEF4;">Geri vites</span>
-          <span style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: rgba(130,150,170,0.14); border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap;">karartma</span>
+        <div class="v" style="gap: 8px;">
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div role="button" aria-label="Farlar yanınca. Işıklar gece için kısılır. Bütün bölgeler" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="width: 12px; height: 12px; background-color: #7C8798; border-radius: 6px;"></div>
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Farlar yanınca</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Işıklar gece için kısılır.</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #E8EEF4;">Bütün bölgeler</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7F8B9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+              </div>
+            </div>
+          </div>
         </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span class="mono" style="font-size: 11px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">vites</span>
-          <span style="display: flex; align-items: center; gap: 4px;">
-            <label for="olaylar-vites-z1" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z1" aria-label="Geri vites olayı Z1 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #4CC2FF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z1</span>
-            </label>
-            <label for="olaylar-vites-z2" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z2" aria-label="Geri vites olayı Z2 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #B98BFF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z2</span>
-            </label>
-            <label for="olaylar-vites-z3" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z3" aria-label="Geri vites olayı Z3 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #46D98A; color: #0B0F14; font-size: 11px; font-weight: 700;">Z3</span>
-            </label>
-            <label for="olaylar-vites-z4" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z4" aria-label="Geri vites olayı Z4 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF9F45; color: #0B0F14; font-size: 11px; font-weight: 700;">Z4</span>
-            </label>
-            <label for="olaylar-vites-z5" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer; margin-left: 4px;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z5" aria-label="Geri vites olayı Z5 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #5B8DEF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z5</span>
-            </label>
-            <label for="olaylar-vites-z6" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z6" aria-label="Geri vites olayı Z6 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF7BB0; color: #0B0F14; font-size: 11px; font-weight: 700;">Z6</span>
-            </label>
-            <label for="olaylar-vites-z7" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-vites-z7" aria-label="Geri vites olayı Z7 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #3FD9C7; color: #0B0F14; font-size: 11px; font-weight: 700;">Z7</span>
-            </label>
-          </span>
+        <div class="v" style="gap: 8px;">
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div role="button" aria-label="Karşılama. Kontak açılınca ışıklar yumuşakça yanar. Bütün bölgeler" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="width: 12px; height: 12px; background-color: #B98BFF; border-radius: 6px;"></div>
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Karşılama</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Kontak açılınca ışıklar yumuşakça yanar.</div>
+                  <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #E8EEF4;">Bütün bölgeler</div>
+                </div>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#7F8B9A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div aria-label="İki olay aynı anda olursa. Sırada önde olan kazanır: geri vites, kapı, sinyal, yüksek devir." class="v" style="flex-direction: row; align-items: flow-start; gap: 12px; background-color: #131A22; padding: 16px; border-radius: 18px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E9BD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.2M12 7.6v.1"></path></svg>
+          <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+            <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">İki olay aynı anda olursa</div>
+            <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Sırada önde olan kazanır: geri vites, kapı, sinyal, yüksek devir.</div>
+          </div>
+        </div>
+        <a href="AppEslestirme.dc.html" aria-label="Bağlan. Araç bağlı değil. Seçimlerin bu cihazda saklanır. Olaylar henüz çalışmıyor; araç sinyalleri çözülüp ışıklara gönderme eklenince başlayacak." class="v" style="flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; min-height: 50px; background-color: #131A22; padding: 16px; border-radius: 18px;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#93A2B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><circle cx="12" cy="12" r="1.8"></circle><path d="M8.5 8.500a5 5 0 0 0 0 7M15.5 8.500a5 5 0 0 1 0 7M5.6 5.600a9 9 0 0 0 0 12.800M18.4 5.600a9 9 0 0 1 0 12.800M4 4l16 16"></path></svg>
+          <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px; min-width: 160px;">
+            <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Araç bağlı değil</div>
+            <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Seçimlerin bu cihazda saklanır. Olaylar henüz çalışmıyor; araç sinyalleri çözülüp ışıklara gönderme eklenince başlayacak.</div>
+          </div>
+          <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #2E9BD6;">Bağlan</div>
+        </a>
+        <div role="button" aria-label="Teknik ayrıntı" class="v" style="flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 0px 16px;">
+          <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #2E9BD6;">Teknik ayrıntı</div>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2E9BD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
         </div>
       </div>
-      <div style="height: 1px; background: #2A3746;"></div>
-
-      <!-- FAR / GECE -->
-      <div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <span style="font-size: 15px; font-weight: 600; color: #E8EEF4;">Far / gece</span>
-          <span style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: rgba(124,135,152,0.16); border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap;">parlaklık düşür</span>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span class="mono" style="font-size: 11px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">ışık</span>
-          <span style="display: flex; align-items: center; gap: 4px;">
-            <label for="olaylar-isik-z1" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z1" aria-label="Far ve gece olayı Z1 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #4CC2FF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z1</span>
-            </label>
-            <label for="olaylar-isik-z2" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z2" aria-label="Far ve gece olayı Z2 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #B98BFF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z2</span>
-            </label>
-            <label for="olaylar-isik-z3" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z3" aria-label="Far ve gece olayı Z3 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #46D98A; color: #0B0F14; font-size: 11px; font-weight: 700;">Z3</span>
-            </label>
-            <label for="olaylar-isik-z4" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z4" aria-label="Far ve gece olayı Z4 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF9F45; color: #0B0F14; font-size: 11px; font-weight: 700;">Z4</span>
-            </label>
-            <label for="olaylar-isik-z5" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer; margin-left: 4px;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z5" aria-label="Far ve gece olayı Z5 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #5B8DEF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z5</span>
-            </label>
-            <label for="olaylar-isik-z6" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z6" aria-label="Far ve gece olayı Z6 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF7BB0; color: #0B0F14; font-size: 11px; font-weight: 700;">Z6</span>
-            </label>
-            <label for="olaylar-isik-z7" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-isik-z7" aria-label="Far ve gece olayı Z7 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #3FD9C7; color: #0B0F14; font-size: 11px; font-weight: 700;">Z7</span>
-            </label>
-          </span>
-        </div>
-      </div>
-      <div style="height: 1px; background: #2A3746;"></div>
-
-      <!-- KİLİT AÇMA · WELCOME -->
-      <div style="display: flex; flex-direction: column; gap: 4px; padding: 9px 0;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <span style="font-size: 15px; font-weight: 600; color: #E8EEF4;">Kilit açma · welcome</span>
-          <span style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: rgba(185,139,255,0.12); border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap;">karşılama</span>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span class="mono" style="font-size: 11px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">kilit</span>
-          <span style="display: flex; align-items: center; gap: 4px;">
-            <label for="olaylar-kilit-z1" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z1" aria-label="Kilit açma olayı Z1 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #4CC2FF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z1</span>
-            </label>
-            <label for="olaylar-kilit-z2" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z2" aria-label="Kilit açma olayı Z2 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #B98BFF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z2</span>
-            </label>
-            <label for="olaylar-kilit-z3" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z3" aria-label="Kilit açma olayı Z3 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #46D98A; color: #0B0F14; font-size: 11px; font-weight: 700;">Z3</span>
-            </label>
-            <label for="olaylar-kilit-z4" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z4" aria-label="Kilit açma olayı Z4 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF9F45; color: #0B0F14; font-size: 11px; font-weight: 700;">Z4</span>
-            </label>
-            <label for="olaylar-kilit-z5" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer; margin-left: 4px;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z5" aria-label="Kilit açma olayı Z5 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #5B8DEF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z5</span>
-            </label>
-            <label for="olaylar-kilit-z6" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z6" aria-label="Kilit açma olayı Z6 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF7BB0; color: #0B0F14; font-size: 11px; font-weight: 700;">Z6</span>
-            </label>
-            <label for="olaylar-kilit-z7" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-kilit-z7" aria-label="Kilit açma olayı Z7 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #3FD9C7; color: #0B0F14; font-size: 11px; font-weight: 700;">Z7</span>
-            </label>
-          </span>
-        </div>
-      </div>
-      <div style="height: 1px; background: #2A3746;"></div>
-
-      <!-- HIZ / RPM -->
-      <div style="display: flex; flex-direction: column; gap: 5px; padding: 9px 0 10px;">
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px;">
-          <span style="font-size: 15px; font-weight: 600; color: #E8EEF4;">Hız / RPM</span>
-          <span style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: rgba(232,238,244,0.06); border: 1px solid rgba(232,238,244,0.14); border-radius: 999px; padding: 3px 9px; white-space: nowrap;">parlaklık · redline</span>
-        </div>
-        <div style="display: flex; align-items: center; gap: 6px;">
-          <span class="mono" style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">hız 0x351</span>
-          <span class="mono" style="font-size: 11px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">RPM 0x353</span>
-          <span class="mono" style="font-size: 10px; letter-spacing: 0.08em; color: #FFB020; border: 1px dashed #FFB020; border-radius: 4px; padding: 2px 7px; white-space: nowrap;">ARAÇTA DOĞRULANACAK</span>
-        </div>
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
-          <span class="mono" style="font-size: 11px; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 3px 9px; white-space: nowrap;">aynalı</span>
-          <span style="display: flex; align-items: center; gap: 4px;">
-            <label for="olaylar-hiz-z1" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z1" aria-label="Hız ve RPM olayı Z1 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #4CC2FF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z1</span>
-            </label>
-            <label for="olaylar-hiz-z2" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z2" aria-label="Hız ve RPM olayı Z2 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #B98BFF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z2</span>
-            </label>
-            <label for="olaylar-hiz-z3" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z3" aria-label="Hız ve RPM olayı Z3 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #46D98A; color: #0B0F14; font-size: 11px; font-weight: 700;">Z3</span>
-            </label>
-            <label for="olaylar-hiz-z4" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z4" aria-label="Hız ve RPM olayı Z4 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF9F45; color: #0B0F14; font-size: 11px; font-weight: 700;">Z4</span>
-            </label>
-            <label for="olaylar-hiz-z5" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer; margin-left: 4px;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z5" aria-label="Hız ve RPM olayı Z5 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #5B8DEF; color: #0B0F14; font-size: 11px; font-weight: 700;">Z5</span>
-            </label>
-            <label for="olaylar-hiz-z6" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z6" aria-label="Hız ve RPM olayı Z6 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #FF7BB0; color: #0B0F14; font-size: 11px; font-weight: 700;">Z6</span>
-            </label>
-            <label for="olaylar-hiz-z7" style="position: relative; display: flex; align-items: center; justify-content: center; width: 34px; height: 36px; cursor: pointer;">
-              <input type="checkbox" class="vh" id="olaylar-hiz-z7" aria-label="Hız ve RPM olayı Z7 bölgesini sürsün" checked>
-              <span class="mono" style="display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #3FD9C7; color: #0B0F14; font-size: 11px; font-weight: 700;">Z7</span>
-            </label>
-          </span>
-        </div>
-      </div>
-
-    </div>
-
-    <!-- GERİ DÖNÜŞ KURALI -->
-    <div style="background: rgba(255,176,32,0.08); border: 1px solid #FFB020; border-radius: 12px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
-      <span class="mono" style="font-size: 10px; letter-spacing: 0.12em; color: #FFB020; flex-shrink: 0;">KURAL</span>
-      <span style="font-size: 12px; color: #E8EEF4;">Mesaj 2 sn kesilirse taban renge dön</span>
-    </div>
-
   </div>
-
-  <!-- SEKME ÇUBUĞU -->
-  <div style="height: 72px; flex-shrink: 0; border-top: 1px solid rgba(232,238,244,0.12); background: rgba(13,19,27,0.68); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); display: flex; align-items: stretch; padding: 0 4px;">
-    <a href="#bolgeler" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"></rect></svg>
-      <span style="font-size: 10px;">Bölgeler</span>
-    </a>
-    <a href="#olaylar" aria-current="page" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #4CC2FF; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CC2FF" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h5.5L10.5 21 19 10.5h-5.6L13 3z"></path></svg>
-      <span style="font-size: 10px; font-weight: 600;">Olaylar</span>
-    </a>
-    <a href="#arac" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 17.5a9 9 0 1 1 16.4 0"></path><path d="m12 13.4 4.2-4.7"></path><circle cx="12" cy="17" r="1.7"></circle></svg>
-      <span style="font-size: 10px;">Araç</span>
-    </a>
-    <a href="#sahneler" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"></path><path d="M3 13.5 12 18.5l9-5"></path></svg>
-      <span style="font-size: 10px;">Sahneler</span>
-    </a>
-    <a href="#ayarlar" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.3"></circle><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6"></path></svg>
-      <span style="font-size: 10px;">Ayarlar</span>
-    </a>
+  <div role="tablist" aria-label="Sekmeler" style="margin: auto 20px 20px; flex-shrink: 0; height: 62px; box-sizing: border-box; border-radius: 31px; padding: 4px; display: flex; background: rgba(27,36,48,0.72); border: 1px solid rgba(232,238,244,0.14); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);">
+    <a href="AppZonlar.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 8v.1M12 8v.1M16 8v.1M8 12v.1M12 12v.1M16 12v.1M8 16v.1M12 16v.1M16 16v.1"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Bölgeler</span></a>
+    <a href="AppOlaylar.dc.html" role="tab" aria-selected="true" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #2E9BD6; background: rgba(232,238,244,0.10);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E9BD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="M13 3 5 13.500h5.500L10.5 21 19 10.500h-5.600L13 3z"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Olaylar</span></a>
+    <a href="AppArac.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="M4 16.500v-4l2-5.200c.3-.8 1-1.3 1.9-1.300h8.200c.9 0 1.6.5 1.9 1.300l2 5.200v4"></path><path d="M4 12.500h16M4 16.500h16v2h-2.500v-2M4 16.500v2h2.500v-2M7.3 14.500h1.400M15.3 14.500h1.4"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Araç</span></a>
+    <a href="AppSahnelerBle.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="M12 3.5 3.5 8l8.5 4.500L20.5 8 12 3.500zM3.5 12l8.5 4.5 8.5-4.500M3.5 16l8.5 4.5 8.5-4.5"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Sahneler</span></a>
+    <a href="AppAyarlar.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 3v2.600M12 18.400V21M21 12h-2.600M5.6 12H3M18.4 5.600l-1.8 1.800M7.4 16.600l-1.8 1.800M18.4 18.400l-1.8-1.800M7.4 7.4 5.6 5.6"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Ayarlar</span></a>
   </div>
-
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1384}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

@@ -119,6 +119,12 @@ export class BleBaglanti {
 
   private btDurumunuYaz(durum: BluetoothDurumu): void {
     this.btDurum = durum;
+    // Radyo kapanınca bağlantı da biter; ayrı bir kopma olayı gelmeyebilir.
+    if (durum === 'PoweredOff' || durum === 'Unauthorized' || durum === 'Resetting') {
+      this.kopmaAboneligi?.remove();
+      this.kopmaAboneligi = null;
+      this.cihaz = null;
+    }
     for (const dinleyici of this.btDinleyiciler) dinleyici(durum);
     this.aracDurumunuYayinla();
   }

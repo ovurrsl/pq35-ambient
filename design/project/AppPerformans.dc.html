@@ -8,162 +8,138 @@
 <body>
 <x-dc>
 <helmet>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&amp;family=IBM+Plex+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500;700&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap">
 <style>
-:root{
---bg:#0B0F14; --surface:#131A22; --surface-2:#1B2430; --line:#2A3746;
---text:#E8EEF4; --muted:#93A2B3; --dim:#6E7C8C;
---ok:#3FD98A; --warn:#FFB020; --danger:#FF5A5A;
-}
-body{margin:0;background:var(--bg);color:var(--text);
-font-family:"IBM Plex Sans",system-ui,sans-serif;
--webkit-font-smoothing:antialiased;}
-a{color:#4CC2FF;} a:hover{color:#8FD9FF;}
-h1,h2,h3{font-family:"Space Grotesk",system-ui,sans-serif;margin:0;letter-spacing:-0.01em;}
-code,.mono{font-family:"JetBrains Mono",ui-monospace,monospace;}
-button{font-family:inherit;}
-.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:-1px;padding:0;border:0;}
+body{margin:0;background:#0B0F14;color:#E8EEF4;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;}
+a{color:#2E9BD6;text-decoration:none;} a:hover{color:#2E9BD6;}
+.v{display:flex;flex-direction:column;box-sizing:border-box;min-width:0;min-height:0;flex-shrink:0;position:relative;}
+.t{margin:0;white-space:pre-wrap;overflow-wrap:break-word;box-sizing:border-box;}
+a:focus-visible{outline:2px solid #2E9BD6;outline-offset:2px;}
 </style>
 </helmet>
-<div style="width: 390px; height: 844px; box-sizing: border-box; padding: 0; display: flex; flex-direction: column; background: #0B0F14; position: relative; overflow: hidden; font-size: 15px;">
-
-  <!-- BAŞLIK -->
-  <div style="padding: 12px 16px 6px; display: flex; flex-direction: column; gap: 2px; flex-shrink: 0;">
-    <a href="#arac" style="display: inline-flex; align-items: center; gap: 4px; height: 34px; text-decoration: none; color: #4CC2FF; font-size: 15px; align-self: flex-start;">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#4CC2FF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"></path></svg>
-      Araç
-    </a>
-    <div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 12px;">
-      <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0;">
-        <h1 style="font-size: 25px; line-height: 1.1; font-weight: 700; color: #E8EEF4;">Performans</h1>
-        <div class="mono" style="font-size: 10px; letter-spacing: 0.1em; color: #6E7C8C;">ÖLÇÜM OTOMATİK BAŞLAR</div>
-      </div>
-      <span style="display: inline-flex; align-items: center; gap: 6px; font-family: 'JetBrains Mono', monospace; font-size: 10px; font-weight: 500; color: #E8EEF4; background: #1B2430; border: 1px solid #2A3746; border-radius: 999px; padding: 4px 9px; white-space: nowrap; flex-shrink: 0;"><span style="width: 6px; height: 6px; border-radius: 999px; background: #3FD98A;"></span>Hazır</span>
-    </div>
+<div style="width: 390px; height: 1120px; box-sizing: border-box; display: flex; flex-direction: column; background: #0B0F14; position: relative; overflow: hidden; font-size: 17px;">
+  <div aria-hidden="true" style="height: 54px; flex-shrink: 0; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 30px 8px 44px; box-sizing: border-box;">
+    <span style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">9:41</span>
+    <svg width="27" height="13" viewBox="0 0 27 13" fill="none"><rect x="0.5" y="0.5" width="23" height="12" rx="3.6" stroke="#93A2B3"></rect><rect x="2" y="2" width="20" height="9" rx="2.4" fill="#E8EEF4"></rect><path d="M25 4.5v4c.9-.3 1.5-1.100 1.500-2s-.6-1.700-1.500-2z" fill="#93A2B3"></path></svg>
   </div>
-
-  <!-- İÇERİK -->
-  <div style="flex: 1; min-height: 0; overflow: hidden; padding: 0 16px 8px; display: flex; flex-direction: column; gap: 9px;">
-
-    <!-- DÜRÜSTLÜK UYARISI -->
-    <div style="background: rgba(255,176,32,0.07); border: 1px solid rgba(255,176,32,0.32); border-radius: 12px; padding: 8px 11px; display: flex; gap: 8px; flex-shrink: 0;">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#FFB020" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="flex-shrink: 0; margin-top: 1px;"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5M12 16.4v.1"></path></svg>
-      <div style="font-size: 12px; line-height: 1.42; color: #93A2B3;">Süreler <strong style="color: #E8EEF4; font-weight: 600;">gösterge hızıyla</strong> ölçülür; gösterge gerçek hızın üstünü okur, sonuç olduğundan iyi çıkar. Çözünürlüğü CAN frame aralığı belirler. <strong style="color: #E8EEF4; font-weight: 600;">Rollout yok</strong> — dergi sayılarıyla karşılaştırılmaz.</div>
-    </div>
-
-    <!-- CANLI G -->
-    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 11px 12px 10px; display: flex; gap: 12px; flex-shrink: 0;">
-
-      <svg width="152" height="152" viewBox="0 0 160 160" fill="none" aria-label="g diyagramı: boylamsal 0,00 g, yanal 0,00 g" style="flex-shrink: 0;">
-        <circle cx="80" cy="80" r="68" stroke="#2A3746" stroke-width="1.4" fill="none"></circle>
-        <circle cx="80" cy="80" r="34" stroke="#2A3746" stroke-width="1.2" stroke-dasharray="3 4" fill="none"></circle>
-        <path d="M80 8v144M8 80h144" stroke="#2A3746" stroke-width="1.2"></path>
-        <text x="80" y="6" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9" fill="#6E7C8C">HIZLANMA</text>
-        <text x="80" y="158" text-anchor="middle" font-family="'IBM Plex Sans', sans-serif" font-size="9" fill="#6E7C8C">FREN</text>
-        <text x="6" y="92" text-anchor="start" font-family="'IBM Plex Sans', sans-serif" font-size="9" fill="#6E7C8C">SOL</text>
-        <text x="154" y="92" text-anchor="end" font-family="'IBM Plex Sans', sans-serif" font-size="9" fill="#6E7C8C">SAĞ</text>
-        <circle cx="80" cy="80" r="6" fill="#E8EEF4"></circle>
-        <circle cx="80" cy="80" r="11" stroke="rgba(232,238,244,0.30)" stroke-width="1.4" fill="none"></circle>
-      </svg>
-
-      <div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 7px; justify-content: center;">
-        <div style="font-size: 12px; font-weight: 600; color: #93A2B3;">Canlı g</div>
-        <div style="display: flex; flex-direction: column; gap: 1px;">
-          <span class="mono" style="font-size: 10px; color: #6E7C8C;">BOYLAMSAL</span>
-          <span class="mono" style="font-size: 25px; font-weight: 700; color: #E8EEF4; line-height: 1.1;">0,00<span style="font-size: 12px; font-weight: 500; color: #93A2B3;"> g</span></span>
+  <div style="min-height: 44px; flex-shrink: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 16px;">
+    <a href="AppArac.dc.html" aria-label="Geri: Araç" style="height: 44px; border-radius: 22px; box-sizing: border-box; display: flex; align-items: center; gap: 4px; padding: 0 16px 0 10px; font-size: 17px; line-height: 22px; color: #E8EEF4; background: rgba(27,36,48,0.72); border: 1px solid rgba(232,238,244,0.14); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E8EEF4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m15 5-7 7 7 7"></path></svg><span>Araç</span></a>
+    <span></span>
+  </div>
+  <h1 class="t" style="padding: 8px 16px 12px; font-size: 34px; line-height: 41px; font-weight: 700; letter-spacing: 0.4px; color: #E8EEF4;">Performans</h1>
+  <div class="v" style="flex-grow: 0; align-items: center; padding: 0 16px 24px;">
+      <div class="v" style="gap: 22px; width: 100%; max-width: 680px;">
+        <div aria-label="Ölçüm henüz başlamadı. Ölçümler, araç hızı okununca ve ivme sensörü takılınca çalışacak." class="v" style="flex-direction: row; align-items: flow-start; gap: 12px; background-color: #131A22; padding: 16px; border-radius: 18px;">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E9BD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5.2M12 7.6v.1"></path></svg>
+          <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+            <div class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #E8EEF4;">Ölçüm henüz başlamadı</div>
+            <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #93A2B3;">Ölçümler, araç hızı okununca ve ivme sensörü takılınca çalışacak.</div>
+          </div>
         </div>
-        <div style="display: flex; flex-direction: column; gap: 1px;">
-          <span class="mono" style="font-size: 10px; color: #6E7C8C;">YANAL</span>
-          <span class="mono" style="font-size: 25px; font-weight: 700; color: #E8EEF4; line-height: 1.1;">0,00<span style="font-size: 12px; font-weight: 500; color: #93A2B3;"> g</span></span>
+        <div class="v" style="gap: 8px;">
+          <h2 class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #93A2B3; padding: 0px 16px;">En iyi süreler</h2>
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="0–100 km/s: Ölçülmedi" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">0–100 km/s</div>
+                </div>
+                <div class="t" style="max-width: 50%; font-size: 17px; line-height: 22px; font-weight: 400; color: #93A2B3; text-align: right; font-variant-numeric: tabular-nums;">Ölçülmedi</div>
+              </div>
+            </div>
+            <div class="v" style="height: 1px; background-color: #2A3746; margin: 0px 0px 0px 16px;"></div>
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="100–0 km/s fren: Ölçülmedi" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">100–0 km/s fren</div>
+                </div>
+                <div class="t" style="max-width: 50%; font-size: 17px; line-height: 22px; font-weight: 400; color: #93A2B3; text-align: right; font-variant-numeric: tabular-nums;">Ölçülmedi</div>
+              </div>
+            </div>
+            <div class="v" style="height: 1px; background-color: #2A3746; margin: 0px 0px 0px 16px;"></div>
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="80–120 km/s esneklik: Ölçülmedi" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">80–120 km/s esneklik</div>
+                </div>
+                <div class="t" style="max-width: 50%; font-size: 17px; line-height: 22px; font-weight: 400; color: #93A2B3; text-align: right; font-variant-numeric: tabular-nums;">Ölçülmedi</div>
+              </div>
+            </div>
+            <div class="v" style="height: 1px; background-color: #2A3746; margin: 0px 0px 0px 16px;"></div>
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="400 metre: Ölçülmedi" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">400 metre</div>
+                </div>
+                <div class="t" style="max-width: 50%; font-size: 17px; line-height: 22px; font-weight: 400; color: #93A2B3; text-align: right; font-variant-numeric: tabular-nums;">Ölçülmedi</div>
+              </div>
+            </div>
+          </div>
+          <div class="t" style="font-size: 13px; line-height: 18px; font-weight: 400; color: #93A2B3; padding: 0px 16px;">Gösterge hızıyla ölçülür. Gösterge gerçek hızın altını okumadığı için süreler olduğundan iyi çıkar.</div>
         </div>
-        <span class="mono" style="font-size: 10px; color: #6E7C8C; line-height: 1.4;">IMU · 6 eksen<br>araçtan gelmiyor</span>
+        <div class="v" style="gap: 8px;">
+          <h2 class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #93A2B3; padding: 0px 16px;">0–100 nasıl ölçülür?</h2>
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="1. Araç dururken bekle." class="v" style="flex-direction: row; gap: 12px; padding: 12px 0px;">
+                <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #93A2B3;">1.</div>
+                <div class="t" style="flex-grow: 1; min-width: 0px; font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">Araç dururken bekle.</div>
+              </div>
+            </div>
+            <div class="v" style="height: 1px; background-color: #2A3746; margin: 0px 0px 0px 16px;"></div>
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="2. Kalkınca süre kendiliğinden başlar, hedef hızda durur." class="v" style="flex-direction: row; gap: 12px; padding: 12px 0px;">
+                <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #93A2B3;">2.</div>
+                <div class="t" style="flex-grow: 1; min-width: 0px; font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">Kalkınca süre kendiliğinden başlar, hedef hızda durur.</div>
+              </div>
+            </div>
+            <div class="v" style="height: 1px; background-color: #2A3746; margin: 0px 0px 0px 16px;"></div>
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="3. Sürüş sırasında ekrana dokunma. Sonuç listeye kendisi düşer." class="v" style="flex-direction: row; gap: 12px; padding: 12px 0px;">
+                <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #93A2B3;">3.</div>
+                <div class="t" style="flex-grow: 1; min-width: 0px; font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">Sürüş sırasında ekrana dokunma. Sonuç listeye kendisi düşer.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="v" style="gap: 8px;">
+          <h2 class="t" style="font-size: 17px; line-height: 22px; font-weight: 600; color: #93A2B3; padding: 0px 16px;">Anlık ivme</h2>
+          <div class="v" style="overflow: hidden; background-color: #131A22; border-radius: 18px;">
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="Hızlanma ve fren: Sensör yok" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">Hızlanma ve fren</div>
+                </div>
+                <div class="t" style="max-width: 50%; font-size: 17px; line-height: 22px; font-weight: 400; color: #93A2B3; text-align: right; font-variant-numeric: tabular-nums;">Sensör yok</div>
+              </div>
+            </div>
+            <div class="v" style="height: 1px; background-color: #2A3746; margin: 0px 0px 0px 16px;"></div>
+            <div class="v" style="padding: 0px 16px;">
+              <div aria-label="Viraj: Sensör yok" class="v" style="flex-direction: row; align-items: center; gap: 12px; min-height: 50px; padding: 12px 0px;">
+                <div class="v" style="flex-grow: 1; flex-shrink: 1; flex-basis: 0%; gap: 2px;">
+                  <div class="t" style="font-size: 17px; line-height: 23px; font-weight: 400; color: #E8EEF4;">Viraj</div>
+                </div>
+                <div class="t" style="max-width: 50%; font-size: 17px; line-height: 22px; font-weight: 400; color: #93A2B3; text-align: right; font-variant-numeric: tabular-nums;">Sensör yok</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div role="button" aria-label="Sonuçlar ne kadar doğru?" class="v" style="flex-direction: row; align-items: center; gap: 8px; min-height: 44px; padding: 0px 16px;">
+          <div class="t" style="font-size: 15px; line-height: 20px; font-weight: 400; color: #2E9BD6;">Sonuçlar ne kadar doğru?</div>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#2E9BD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="m5 9 7 7 7-7"></path></svg>
+        </div>
       </div>
-
-    </div>
-
-    <!-- ÖLÇÜMLER -->
-    <div style="background: rgba(27,36,48,0.62); border: 1px solid rgba(232,238,244,0.09); border-radius: 18px; backdrop-filter: blur(20px) saturate(1.5); -webkit-backdrop-filter: blur(20px) saturate(1.5); padding: 4px 0 2px; display: flex; flex-direction: column; flex-shrink: 0;">
-
-      <div style="display: flex; align-items: center; justify-content: space-between; padding: 7px 13px 6px;">
-        <span style="font-size: 12px; font-weight: 600; color: #93A2B3;">Ölçümler</span>
-        <span class="mono" style="font-size: 10px; color: #6E7C8C; display: flex; gap: 22px;"><span>SON</span><span>EN İYİ</span></span>
-      </div>
-
-      <a href="#olcum-0-100" style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 1px 13px; text-decoration: none; border-top: 1px solid rgba(232,238,244,0.07);">
-        <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: #E8EEF4;">0 – 100 km/s</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="m9 5 7 7-7 7"></path></svg>
-      </a>
-
-      <a href="#olcum-100-0" style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 1px 13px; text-decoration: none; border-top: 1px solid rgba(232,238,244,0.07);">
-        <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: #E8EEF4;">100 – 0 fren</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="m9 5 7 7-7 7"></path></svg>
-      </a>
-
-      <a href="#olcum-80-120" style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 1px 13px; text-decoration: none; border-top: 1px solid rgba(232,238,244,0.07);">
-        <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: #E8EEF4;">80 – 120 esneklik</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="m9 5 7 7-7 7"></path></svg>
-      </a>
-
-      <a href="#olcum-400m" style="display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 1px 13px; text-decoration: none; border-top: 1px solid rgba(232,238,244,0.07);">
-        <span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 500; color: #E8EEF4;">400 m</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <span class="mono" style="width: 52px; text-align: right; font-size: 15px; color: #6E7C8C;">—</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><path d="m9 5 7 7-7 7"></path></svg>
-      </a>
-
-    </div>
-
-    <!-- TETİKLEME TANIMI -->
-    <div style="background: rgba(19,26,34,0.55); border: 1px solid rgba(232,238,244,0.08); border-radius: 12px; padding: 9px 12px; display: flex; flex-direction: column; gap: 5px; flex-shrink: 0;">
-      <div style="font-size: 12px; font-weight: 600; color: #93A2B3;">Nasıl tetiklenir</div>
-      <div style="font-size: 12px; line-height: 1.45; color: #93A2B3;">Araç duruyorken ilk hareket saati başlatır, hedef hıza ulaşınca durdurur. <strong style="color: #E8EEF4; font-weight: 600;">Sürüş sırasında ekrana dokunulmaz.</strong></div>
-    </div>
-
-    <!-- GPS KALİBRASYONU -->
-    <a href="#gps-kalibrasyon" style="display: flex; align-items: center; gap: 11px; background: rgba(19,26,34,0.55); border: 1px solid rgba(232,238,244,0.08); border-radius: 12px; padding: 10px 12px; text-decoration: none; min-height: 46px; box-sizing: border-box; flex-shrink: 0;">
-      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#93A2B3" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink: 0;"><circle cx="12" cy="12" r="9"></circle><path d="M12 3v3M12 18v3M21 12h-3M6 12H3"></path><circle cx="12" cy="12" r="2.4"></circle></svg>
-      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px;">
-        <span style="font-size: 14px; font-weight: 500; color: #E8EEF4;">GPS ile kalibrasyon</span>
-        <span style="font-size: 11px; color: #6E7C8C;">Sabit hızda CAN ↔ GPS farkı ölçülür</span>
-      </span>
-      <span style="font-family: 'JetBrains Mono', monospace; font-size: 9px; letter-spacing: 0.06em; color: #FFB020; border: 1px dashed #FFB020; border-radius: 4px; padding: 2px 6px; white-space: nowrap; flex-shrink: 0;">YAPILMADI</span>
-    </a>
-
   </div>
-
-  <!-- SEKME ÇUBUĞU -->
-  <div style="height: 72px; flex-shrink: 0; border-top: 1px solid rgba(232,238,244,0.12); background: rgba(13,19,27,0.68); backdrop-filter: blur(30px) saturate(1.8); -webkit-backdrop-filter: blur(30px) saturate(1.8); display: flex; align-items: stretch; padding: 0 4px;">
-    <a href="#bolgeler" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"></rect><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"></rect><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"></rect></svg>
-      <span style="font-size: 10px;">Bölgeler</span>
-    </a>
-    <a href="#olaylar" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 13.5h5.5L10.5 21 19 10.5h-5.6L13 3z"></path></svg>
-      <span style="font-size: 10px;">Olaylar</span>
-    </a>
-    <a href="#arac" aria-current="page" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #4CC2FF; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4CC2FF" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.8 17.5a9 9 0 1 1 16.4 0"></path><path d="m12 13.4 4.2-4.7"></path><circle cx="12" cy="17" r="1.7"></circle></svg>
-      <span style="font-size: 10px; font-weight: 600;">Araç</span>
-    </a>
-    <a href="#sahneler" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 3 8l9 5 9-5-9-5z"></path><path d="M3 13.5 12 18.5l9-5"></path></svg>
-      <span style="font-size: 10px;">Sahneler</span>
-    </a>
-    <a href="#ayarlar" style="flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-decoration: none; color: #6E7C8C; padding-bottom: 8px;">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6E7C8C" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="3.3"></circle><path d="M12 3v2.4M12 18.6V21M21 12h-2.4M5.4 12H3M18.4 5.6l-1.7 1.7M7.3 16.7l-1.7 1.7M18.4 18.4l-1.7-1.7M7.3 7.3 5.6 5.6"></path></svg>
-      <span style="font-size: 10px;">Ayarlar</span>
-    </a>
+  <div role="tablist" aria-label="Sekmeler" style="margin: auto 20px 20px; flex-shrink: 0; height: 62px; box-sizing: border-box; border-radius: 31px; padding: 4px; display: flex; background: rgba(27,36,48,0.72); border: 1px solid rgba(232,238,244,0.14); backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);">
+    <a href="AppZonlar.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><rect x="4" y="4" width="16" height="16" rx="3"></rect><path d="M8 8v.1M12 8v.1M16 8v.1M8 12v.1M12 12v.1M16 12v.1M8 16v.1M12 16v.1M16 16v.1"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Bölgeler</span></a>
+    <a href="AppOlaylar.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="M13 3 5 13.500h5.500L10.5 21 19 10.500h-5.600L13 3z"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Olaylar</span></a>
+    <a href="AppArac.dc.html" role="tab" aria-selected="true" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #2E9BD6; background: rgba(232,238,244,0.10);"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2E9BD6" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="M4 16.500v-4l2-5.200c.3-.8 1-1.3 1.9-1.300h8.200c.9 0 1.6.5 1.9 1.300l2 5.200v4"></path><path d="M4 12.500h16M4 16.500h16v2h-2.500v-2M4 16.500v2h2.500v-2M7.3 14.500h1.400M15.3 14.500h1.4"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Araç</span></a>
+    <a href="AppSahnelerBle.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><path d="M12 3.5 3.5 8l8.5 4.500L20.5 8 12 3.500zM3.5 12l8.5 4.5 8.5-4.500M3.5 16l8.5 4.5 8.5-4.5"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Sahneler</span></a>
+    <a href="AppAyarlar.dc.html" role="tab" style="flex: 1 1 0; min-width: 0; border-radius: 27px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; color: #C6D0DB;"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#C6D0DB" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="display: block; flex-shrink: 0;"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 3v2.600M12 18.400V21M21 12h-2.600M5.6 12H3M18.4 5.600l-1.8 1.800M7.4 16.600l-1.8 1.800M18.4 18.400l-1.8-1.800M7.4 7.4 5.6 5.6"></path></svg><span style="font-size: 10px; line-height: 12px; font-weight: 600;">Ayarlar</span></a>
   </div>
-
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1120}}'>
 class Component extends DCLogic {
   renderVals() { return {}; }
 }

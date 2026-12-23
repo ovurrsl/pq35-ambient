@@ -423,13 +423,13 @@ Uygulama iki kümeden oluşur. Kanvasta 4. ve 5. gruplar bunlardır.
 | Küme | Ekranlar |
 |---|---|
 | Kontrol (11) | Bölgeler · Bölge detayı · CAN olayları · Araç (canlı veri) · **Performans** · **Sürüşler** · **Sürüş detayı** · Konum · İletişim · Sahneler ve bağlantı · Gizli özellikler |
-| Kimlik, güvenlik ve ayarlar (8) | Uygulama kilidi (Face ID) · Giriş · İki adımlı doğrulama (TOTP) · Araçla eşleştirme · Komut onayı · Ayarlar · Güvenlik ayarları · Cihazlar |
+| Kimlik, güvenlik ve ayarlar (8) | Uygulama kilidi (Face ID) · Giriş · İki adımlı doğrulama (TOTP) · Araçla eşleştirme · Komut onayı · Ayarlar · Güvenlik ayarları · Araç ve telefonlar |
 
 Alt sekme çubuğu **5 sekmedir** ve değişmez: `Bölgeler · Olaylar · Araç · Sahneler · Ayarlar`.
 `Araç` sekmesinin segment kontrolü üçtür: `Canlı · Sürüşler · Konum`. **Performans**, `Canlı`ın
 içinden açılan bir ekrandır; **Sürüş detayı**, `Sürüşler`den açılır. **İletişim segmentte
 değildir** — başlık çubuğundaki telefon düğmesidir, çünkü arama telemetri değil eylemdir.
-Güvenlik, Cihazlar ve Gizli özellikler `Ayarlar` sekmesinin alt ekranlarıdır.
+Güvenlik, Araç ve telefonlar ve Gizli özellikler `Ayarlar` sekmesinin alt ekranlarıdır.
 Kilit, Giriş, Doğrulama ve Eşleştirme ekranlarında **sekme çubuğu yoktur** — uygulama henüz
 açılmamıştır.
 
@@ -462,6 +462,19 @@ app/onay.tsx                                        ← kökte, formSheet (tek i
 Rota ağacı tahminle değil ölçümle doğrulanır: `expo-router`'ın kendi `getRoutes`'u dosya
 ağacından ağacı kurar (`tools/rota-agaci.js`), `typedRoutes` ise her `href`'i tipe çevirir —
 taşınan bir ekrandan sonra `tsc` eski `href`'leri hata olarak verir.
+
+### VoiceOver — iOS'ta işe yaramayan React Native özellikleri
+
+React Native'in iOS kaynağından doğrulandı; hepsi derlenir, uyarı vermez ve sessizce boşa gider:
+
+| Kullanma | Neden | Yerine |
+|---|---|---|
+| `accessibilityLiveRegion`, `role="alert"` | iOS'ta hiçbir şey yapmaz, yalnızca Android | `ekranOkuyucuyaSoyle()` (`components/ui/bilgi.tsx`) |
+| `role="tab"`, `role="radio"` | karşılığı yok ya da İngilizce okunur | `button` + `accessibilityState.selected` |
+| `accessibilityState` içinde `checked`, `expanded`, `busy` | Türkçe telefonda İngilizce okunur (anahtar hariç) | `accessibilityValue.text` |
+
+Anahtar satırının tamamı tek öğedir (`ToggleRow`); yalnızca anahtarın kendisi odak alırsa
+satırın yazısı üstünde gezen kullanıcı hiçbir şey duymaz.
 
 ### Kimlik zinciri — arayüzde bu şekilde anlatılır
 

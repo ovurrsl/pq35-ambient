@@ -14,47 +14,34 @@ export interface SegmentSecenegi<T extends string> {
 /**
  * Yan yana iki–dört seçenekten biri.
  *
- * `rol="sekme"` ekranlar arasında geçiş yapan segment içindir (Araç: Canlı · Sürüşler ·
- * Konum), `rol="secim"` bir ayarın değeri için. Ekran okuyucu ikisini farklı duyurur.
+ * Ekran okuyucuya düğme olarak tanıtılır. React Native'in `tab` rolü iOS'ta hiç okunmaz,
+ * `radio` ise Türkçe telefonda da İngilizce ("radio button, unchecked") okunur.
  *
- * Seçili olan yalnızca renkle değil dolgu ve **kalınlıkla** da ayrılır.
+ * Seçili olan yalnızca renkle değil dolgu, çerçeve ve **kalınlıkla** da ayrılır.
  */
 export function Segment<T extends string>({
   secenekler,
   secili,
   onSec,
-  etiket,
-  rol = 'secim',
   kilitli = false,
 }: {
   secenekler: readonly SegmentSecenegi<T>[];
   secili: T;
   onSec: (id: T) => void;
-  /** Ekran okuyucuya okunacak grup adı. */
-  etiket: string;
-  rol?: 'secim' | 'sekme';
   kilitli?: boolean;
 }) {
   const { colors } = useTheme();
-  const sekme = rol === 'sekme';
   const altAlta = useAltAlta();
   return (
-    <View
-      accessibilityRole={sekme ? 'tablist' : 'radiogroup'}
-      accessibilityLabel={etiket}
-      style={[styles.kap, { backgroundColor: colors.surface }]}>
+    <View style={[styles.kap, { backgroundColor: colors.surface }]}>
       {secenekler.map(({ id, ad }) => {
         const seciliMi = id === secili;
         return (
           <Pressable
             key={id}
-            accessibilityRole={sekme ? 'tab' : 'radio'}
+            accessibilityRole="button"
             accessibilityLabel={ad}
-            accessibilityState={
-              sekme
-                ? { selected: seciliMi, disabled: kilitli }
-                : { checked: seciliMi, disabled: kilitli }
-            }
+            accessibilityState={{ selected: seciliMi, disabled: kilitli }}
             disabled={kilitli}
             onPress={() => {
               if (!seciliMi) onSec(id);
@@ -64,6 +51,7 @@ export function Segment<T extends string>({
               altAlta && styles.tekSutun,
               {
                 backgroundColor: seciliMi ? colors.surfaceRaised : 'transparent',
+                borderColor: seciliMi ? colors.line : 'transparent',
                 opacity: pressed ? 0.6 : 1,
               },
             ]}>
@@ -89,6 +77,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: RADIUS.lg - 4,
+    borderWidth: 1,
     paddingHorizontal: SPACING.sm,
     paddingVertical: SPACING.xs,
   },

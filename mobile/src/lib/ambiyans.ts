@@ -37,7 +37,17 @@ export interface AmbiyansAyarlari {
   readonly bolgeler: Readonly<Record<ZoneId, BolgeAyari>>;
   /** Olay başına tepki veren bölgeler. */
   readonly olaylar: Readonly<Record<OlayId, readonly ZoneId[]>>;
+  /**
+   * Sahne seçilmeden önceki ışıklar; `null` ise dönülecek bir düzen yok.
+   *
+   * Ayarlarla birlikte saklanır. Eskiden yalnızca Sahneler ekranının belleğindeydi ve
+   * uygulama kilitlenince ya da kapanınca kullanıcının kendi renkleri geri gelmiyordu.
+   */
+  readonly sahneOncesi: IsikAyarlari | null;
 }
+
+/** Sahnenin değiştirdiği ve "sahneden önceki ayarlara dön"ün geri getirdiği alanlar. */
+export type IsikAyarlari = Pick<AmbiyansAyarlari, 'sistemAcik' | 'ortakRenk' | 'bolgeler'>;
 
 export interface OlayTanimi {
   readonly ad: string;
@@ -134,6 +144,7 @@ export const VARSAYILAN_AMBIYANS: AmbiyansAyarlari = {
     far: ZONE_IDS,
     kilit: ZONE_IDS,
   },
+  sahneOncesi: null,
 };
 
 /** Bölgenin şu an yanacağı renk. */
@@ -200,7 +211,7 @@ export const SAHNELER: Readonly<Record<SahneId, SahneTanimi>> = {
   },
   hepsi: {
     ad: 'Hepsi açık',
-    aciklama: 'Yedi bölge, kendi renkleriyle',
+    aciklama: 'Yedi bölge, ilk ayarlarıyla',
     yanan: PARLAKLIK,
   },
 };
@@ -220,10 +231,10 @@ export function sahneIsiklari(id: SahneId): Isiklar {
   );
 }
 
-/** Sahnenin ya da "önceki ayarlara dön"ün değiştirdiği alanlar. */
-export type IsikAyarlari = Pick<AmbiyansAyarlari, 'sistemAcik' | 'bolgeler'>;
-
-/** Sahne seçilince değişen alanlar. Olay eşlemesi ve genel parlaklık korunur. */
+/**
+ * Sahne seçilince değişen alanlar. Olay eşlemesi ve genel parlaklık korunur; sahnede
+ * yanmayan bölge yalnızca kapanır, rengi ve parlaklığı sonra açılınca olduğu gibi durur.
+ */
 export function sahneAyarlari(
   id: SahneId,
   onceki: AmbiyansAyarlari
@@ -231,12 +242,13 @@ export function sahneAyarlari(
   const { yanan } = SAHNELER[id];
   return {
     sistemAcik: true,
-    bolgeler: herBolge((bolge) => ({
-      acik: yanan[bolge] !== undefined,
-      renk: ZONE_COLORS[bolge],
-      parlaklik: yanan[bolge] ?? onceki.bolgeler[bolge].parlaklik,
-      ortak: false,
-    })),
+    ortakRenk: onceki.ortakRenk,
+    bolgeler: herBolge((bolge) => {
+      const parlaklik = yanan[bolge];
+      return parlaklik === undefined
+        ? { ...onceki.bolgeler[bolge], acik: false }
+        : { acik: true, renk: ZONE_COLORS[bolge], parlaklik, ortak: false };
+    }),
   };
 }
 
@@ -265,6 +277,42 @@ export function seciliSahne(ayarlar: AmbiyansAyarlari): SahneId | null {
   );
 }
 
+/** Sahneyi uygular ve gerekiyorsa kullanıcının kendi düzenini yedekler. */
+export function sahneyeGec(ayarlar: AmbiyansAyarlari, id: SahneId): AmbiyansAyarlari {
+  const { sistemAcik, ortakRenk, bolgeler, sahneOncesi } = ayarlar;
+  // Sahneden sahneye geçerken ilk yedek korunur. Kullanıcı arada kendi düzenini kurduysa
+  // o yedeklenir; yoksa düğme haftalar öncesinin düzenine döndürürdü.
+  const sahnede = seciliSahne({ ...ayarlar, sistemAcik: true }) !== null;
+  return {
+    ...ayarlar,
+    ...sahneAyarlari(id, ayarlar),
+    sahneOncesi: sahnede && sahneOncesi ? sahneOncesi : { sistemAcik, ortakRenk, bolgeler },
+  };
+}
+
+/** Sahneden önceki düzene döner; olay seçimleri ve genel parlaklık değişmez. */
+export function sahnedenDon(ayarlar: AmbiyansAyarlari): AmbiyansAyarlari {
+  return ayarlar.sahneOncesi
+    ? { ...ayarlar, ...ayarlar.sahneOncesi, sahneOncesi: null }
+    : ayarlar;
+}
+
+/** Yedek var mı ve ona dönmek gerçekten bir şey değiştirir mi? */
+export function sahnedenDonulebilir({ sahneOncesi: o, ...a }: AmbiyansAyarlari): boolean {
+  if (o === null) return false;
+  if (o.sistemAcik !== a.sistemAcik || o.ortakRenk !== a.ortakRenk) return true;
+  return ZONE_IDS.some((id) => {
+    const once = o.bolgeler[id];
+    const simdi = a.bolgeler[id];
+    return (
+      once.acik !== simdi.acik ||
+      once.renk !== simdi.renk ||
+      once.parlaklik !== simdi.parlaklik ||
+      once.ortak !== simdi.ortak
+    );
+  });
+}
+
 // ─── Saklanan metni çözme ───────────────────────────────────────────────────────────
 
 function nesne(deger: unknown): Readonly<Record<string, unknown>> {
@@ -285,6 +333,25 @@ function renk(deger: unknown, yedek: string): string {
   return typeof deger === 'string' && /^#[0-9A-F]{6}$/i.test(deger) ? deger : yedek;
 }
 
+function isiklariCoz(ham: Readonly<Record<string, unknown>>): IsikAyarlari {
+  const v = VARSAYILAN_AMBIYANS;
+  const bolgeler = nesne(ham.bolgeler);
+  return {
+    sistemAcik: mantiksal(ham.sistemAcik, v.sistemAcik),
+    ortakRenk: renk(ham.ortakRenk, v.ortakRenk),
+    bolgeler: herBolge((id) => {
+      const b = nesne(bolgeler[id]);
+      const y = v.bolgeler[id];
+      return {
+        acik: mantiksal(b.acik, y.acik),
+        renk: renk(b.renk, y.renk),
+        parlaklik: yuzde(b.parlaklik, y.parlaklik),
+        ortak: mantiksal(b.ortak, y.ortak),
+      };
+    }),
+  };
+}
+
 /**
  * Saklanan JSON'u okur. Eksik ya da bozuk alan varsayılana düşer; uygulama eski bir
  * sürümün yazdığı ayarla da açılır.
@@ -297,22 +364,13 @@ export function ambiyansiCoz(metin: string): AmbiyansAyarlari {
   } catch {
     return v;
   }
-  const bolgeler = nesne(ham.bolgeler);
   const olaylar = nesne(ham.olaylar);
+  const yedek = nesne(ham.sahneOncesi);
   return {
-    sistemAcik: mantiksal(ham.sistemAcik, v.sistemAcik),
+    ...isiklariCoz(ham),
     parlaklik: yuzde(ham.parlaklik, v.parlaklik),
-    ortakRenk: renk(ham.ortakRenk, v.ortakRenk),
-    bolgeler: herBolge((id) => {
-      const b = nesne(bolgeler[id]);
-      const y = v.bolgeler[id];
-      return {
-        acik: mantiksal(b.acik, y.acik),
-        renk: renk(b.renk, y.renk),
-        parlaklik: yuzde(b.parlaklik, y.parlaklik),
-        ortak: mantiksal(b.ortak, y.ortak),
-      };
-    }),
+    // Bozuk bir yedek varsayılana düşürülmez: kullanıcının hiç kurmadığı bir düzen olurdu.
+    sahneOncesi: 'bolgeler' in yedek ? isiklariCoz(yedek) : null,
     olaylar: Object.fromEntries(
       OLAY_IDS.map((olay) => {
         const liste = olaylar[olay];

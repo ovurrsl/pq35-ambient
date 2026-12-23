@@ -4,192 +4,215 @@
   "boards": {
     "AppAnimasyon.dc.html": {
       "h": 844,
-      "title": "iOS — Animasyon",
+      "title": "iOS — Animasyon · tasarım, uygulamada yok",
       "w": 390,
       "x": 5640,
       "y": 4700
     },
     "AppArac.dc.html": {
-      "h": 844,
+      "h": 1095,
       "title": "iOS — Araç · canlı veri",
       "w": 390,
       "x": 1410,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppAyarlar.dc.html": {
       "h": 844,
       "title": "iOS — Ayarlar",
       "w": 390,
       "x": 2350,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppCihazlar.dc.html": {
-      "h": 844,
-      "title": "iOS — Cihazlar",
+      "h": 874,
+      "title": "iOS — Araç ve telefonlar",
       "w": 390,
       "x": 3290,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppDogrulama.dc.html": {
       "h": 844,
       "title": "iOS — İki adımlı doğrulama",
       "w": 390,
       "x": 940,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppEgzoz.dc.html": {
-      "h": 844,
+      "h": 975,
       "title": "iOS — Egzoz",
       "w": 390,
       "x": 6580,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppEslestirme.dc.html": {
       "h": 844,
       "title": "iOS — Araçla eşleştirme",
       "w": 390,
       "x": 1410,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppGiris.dc.html": {
       "h": 844,
       "title": "iOS — Giriş",
       "w": 390,
       "x": 470,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppGuvenlik.dc.html": {
       "h": 844,
       "title": "iOS — Güvenlik ayarları",
       "w": 390,
       "x": 2820,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppHava.dc.html": {
-      "h": 844,
+      "h": 1173,
       "title": "iOS — Hava süspansiyon",
       "w": 390,
       "x": 7050,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppHavaDenge.dc.html": {
-      "h": 844,
-      "title": "iOS — Hava denge ve kurulum",
+      "h": 1228,
+      "title": "iOS — Hava · denge ve kurulum",
       "w": 390,
       "x": 7990,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppHavaHafiza.dc.html": {
-      "h": 844,
-      "title": "iOS — Hava hafıza ve ayarlar",
+      "h": 979,
+      "title": "iOS — Hava · yükseklik ve koruma",
       "w": 390,
       "x": 7520,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppIletisim.dc.html": {
       "h": 844,
       "title": "iOS — İletişim",
       "w": 390,
       "x": 3760,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppKilit.dc.html": {
       "h": 844,
       "title": "iOS — Uygulama kilidi",
       "w": 390,
       "x": 0,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppKodlama.dc.html": {
       "h": 844,
-      "title": "iOS — Gizli özellikler",
+      "title": "iOS — Gizli özellikler · tasarım, uygulamada yok",
       "w": 390,
       "x": 4700,
       "y": 4700
     },
     "AppKonum.dc.html": {
-      "h": 844,
+      "h": 1020,
       "title": "iOS — Konum",
       "w": 390,
       "x": 3290,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppKurulum.dc.html": {
       "h": 844,
-      "title": "iOS — Kurulum",
+      "title": "iOS — Geliştirici bilgisi",
       "w": 390,
       "x": 3760,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppOlaylar.dc.html": {
-      "h": 844,
+      "h": 1384,
       "title": "iOS — CAN olayları",
       "w": 390,
       "x": 940,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppOnay.dc.html": {
       "h": 844,
       "title": "iOS — Komut onayı",
       "w": 390,
       "x": 1880,
-      "y": 5944
+      "y": 6756,
+      "is_interactive": true
     },
     "AppPerformans.dc.html": {
-      "h": 844,
+      "h": 1120,
       "title": "iOS — Performans",
       "w": 390,
       "x": 1880,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppRenkStudyosu.dc.html": {
       "h": 844,
-      "title": "iOS — Renk stüdyosu",
+      "title": "iOS — Renk stüdyosu · tasarım, uygulamada yok",
       "w": 390,
       "x": 5170,
       "y": 4700
     },
     "AppSahnelerBle.dc.html": {
-      "h": 844,
-      "title": "iOS — Sahneler ve bağlantı",
+      "h": 896,
+      "title": "iOS — Sahneler",
       "w": 390,
       "x": 4230,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppSesTepkili.dc.html": {
       "h": 844,
-      "title": "iOS — Ses tepkili",
+      "title": "iOS — Ses tepkili · tasarım, uygulamada yok",
       "w": 390,
       "x": 6110,
       "y": 4700
     },
     "AppSurusDetay.dc.html": {
-      "h": 844,
+      "h": 1083,
       "title": "iOS — Sürüş detayı",
       "w": 390,
       "x": 2820,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppSurusler.dc.html": {
       "h": 844,
       "title": "iOS — Sürüşler",
       "w": 390,
       "x": 2350,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppZonDetay.dc.html": {
-      "h": 844,
+      "h": 1656,
       "title": "iOS — Bölge detayı",
       "w": 390,
       "x": 470,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AppZonlar.dc.html": {
-      "h": 844,
+      "h": 1402,
       "title": "iOS — Bölgeler",
       "w": 390,
       "x": 0,
-      "y": 4700
+      "y": 4700,
+      "is_interactive": true
     },
     "AracAglari.dc.html": {
       "h": 1000,
@@ -217,7 +240,7 @@
       "title": "Varex egzoz valfi",
       "w": 1600,
       "x": 0,
-      "y": 10388
+      "y": 11230
     },
     "Ekipman.dc.html": {
       "h": 1400,
@@ -238,28 +261,28 @@
       "title": "Güvenlik mimarisi",
       "w": 1600,
       "x": 0,
-      "y": 7188
+      "y": 8030
     },
     "HavaDenge.dc.html": {
       "h": 1300,
       "title": "Hava — dengeleme ve yol tutuş",
       "w": 1600,
       "x": 6720,
-      "y": 10388
+      "y": 11230
     },
     "HavaKablolama.dc.html": {
       "h": 1300,
       "title": "Hava süspansiyon — kablolama",
       "w": 1600,
       "x": 5040,
-      "y": 10388
+      "y": 11230
     },
     "HavaMimarisi.dc.html": {
       "h": 1300,
       "title": "Hava süspansiyon — mimari",
       "w": 1600,
       "x": 1680,
-      "y": 10388
+      "y": 11230
     },
     "KablolamaPinout.dc.html": {
       "h": 1300,
@@ -294,28 +317,28 @@
       "title": "iPad — Cihazlar",
       "w": 1194,
       "x": 2548,
-      "y": 11988
+      "y": 12830
     },
     "PadGenel.dc.html": {
       "h": 834,
       "title": "iPad — Genel bakış",
       "w": 1194,
       "x": 0,
-      "y": 11988
+      "y": 12830
     },
     "PadKonum.dc.html": {
       "h": 834,
       "title": "iPad — Konum ve sürüşler",
       "w": 1194,
       "x": 1274,
-      "y": 11988
+      "y": 12830
     },
     "PerformansOlcumu.dc.html": {
       "h": 1200,
       "title": "Performans ölçümü",
       "w": 1600,
       "x": 1680,
-      "y": 8788
+      "y": 9630
     },
     "SesDonanimi.dc.html": {
       "h": 1200,
@@ -329,28 +352,28 @@
       "title": "Sürtme koruması",
       "w": 1600,
       "x": 3360,
-      "y": 10388
+      "y": 11230
     },
     "UzaktanErisim.dc.html": {
       "h": 1300,
       "title": "Uzaktan erişim — GSM",
       "w": 1600,
       "x": 3360,
-      "y": 7188
+      "y": 8030
     },
     "VeriKaydi.dc.html": {
       "h": 1300,
       "title": "Sürüş kaydı — mimari",
       "w": 1600,
       "x": 0,
-      "y": 8788
+      "y": 9630
     },
     "YiginMimarisi.dc.html": {
       "h": 1200,
       "title": "Yığın mimarisi — Expo · Supabase · araç",
       "w": 1600,
       "x": 1680,
-      "y": 7188
+      "y": 8030
     },
     "YolB.dc.html": {
       "h": 1200,
@@ -421,7 +444,7 @@
       "text": "5 · iOS — kimlik, güvenlik ve ayarlar",
       "w": 240,
       "x": 0,
-      "y": 5684
+      "y": 6496
     },
     "grup6": {
       "kind": "title1",
@@ -429,7 +452,7 @@
       "text": "6 · Bulut, güvenlik ve uzaktan erişim",
       "w": 240,
       "x": 0,
-      "y": 6928
+      "y": 7770
     },
     "grup7": {
       "kind": "title1",
@@ -437,7 +460,7 @@
       "text": "7 · Sürüş verisi ve performans",
       "w": 240,
       "x": 0,
-      "y": 8528
+      "y": 9370
     },
     "grup8": {
       "kind": "title1",
@@ -445,7 +468,7 @@
       "text": "8 · Egzoz ve hava süspansiyon",
       "w": 240,
       "x": 0,
-      "y": 10128
+      "y": 10970
     },
     "grup9": {
       "kind": "title1",
@@ -453,7 +476,7 @@
       "text": "9 · iPad — geniş ekran",
       "w": 240,
       "x": 0,
-      "y": 11728
+      "y": 12570
     }
   },
   "order": [

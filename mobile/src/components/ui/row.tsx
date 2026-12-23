@@ -2,7 +2,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { useRouter, type Href } from 'expo-router';
 import type { SFSymbol } from 'expo-symbols';
 
-import { useAltAlta } from '@/hooks/use-yazi-sigdirma';
+import { useAltAlta, useCokDar } from '@/hooks/use-yazi-sigdirma';
 import { useTheme } from '@/theme/theme-provider';
 import { HIT_SIZE, SPACING, type ThemeColors } from '@/theme/tokens';
 
@@ -56,13 +56,15 @@ export function NavRow({
   ikon?: SFSymbol;
 }) {
   const router = useRouter();
+  // En büyük yazıda ikon yerini yazıya bırakır; kelime ortadan bölünmez.
+  const cokDar = useCokDar();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={altBaslik ? `${baslik}. ${altBaslik}` : baslik}
       onPress={() => router.push(href)}
       style={({ pressed }) => [styles.satir, pressed && styles.basili]}>
-      {ikon ? <Ikon ad={ikon} boyut={22} /> : null}
+      {ikon && !cokDar ? <Ikon ad={ikon} boyut={22} /> : null}
       <SatirMetni baslik={baslik} altBaslik={altBaslik} />
       <Ikon ad="chevron.right" boyut={14} renk="dim" />
     </Pressable>
@@ -133,8 +135,8 @@ export function DataRow({
 /**
  * Açma-kapama satırı. `kilitli` verildiğinde neden kilitli olduğu `altBaslik`ta yazmalı.
  *
- * Ekran okuyucu satırı tek öğe olarak duyar: ad ve açıklama anahtarın kendisindedir.
- * Eskiden anahtarın adı yoktu; VoiceOver yalnızca "anahtar, açık" diyordu.
+ * Ekran okuyucu satırın **tamamını** tek bir anahtar olarak görür: parmak yazının üstünde
+ * gezerken de okunur, açıklama ipuçları kapalıyken de duyulur, çift dokunuş açıp kapatır.
  */
 export function ToggleRow({
   baslik,
@@ -154,19 +156,24 @@ export function ToggleRow({
   nokta?: string;
   acikRengi?: string;
 }) {
+  const cokDar = useCokDar();
   return (
-    <View style={styles.satir}>
-      {nokta ? <View style={[styles.nokta, { backgroundColor: nokta }]} /> : null}
-      <View
-        style={styles.metin}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants">
+    <View
+      accessible
+      accessibilityRole="switch"
+      accessibilityLabel={altBaslik ? `${baslik}. ${altBaslik}` : baslik}
+      accessibilityState={{ checked: deger, disabled: kilitli }}
+      onAccessibilityTap={() => {
+        if (!kilitli) onDegisim(!deger);
+      }}
+      style={[styles.satir, cokDar && styles.anahtarAltta]}>
+      {nokta && !cokDar ? <View style={[styles.nokta, { backgroundColor: nokta }]} /> : null}
+      <View style={cokDar ? styles.tamEn : styles.metin}>
         <Metin renk={kilitli ? 'muted' : 'text'}>{baslik}</Metin>
         {altBaslik ? <Metin tur="yardimci">{altBaslik}</Metin> : null}
       </View>
       <Anahtar
         erisimEtiketi={baslik}
-        erisimIpucu={altBaslik}
         deger={deger}
         onDegisim={onDegisim}
         kilitli={kilitli}
@@ -204,6 +211,7 @@ const styles = StyleSheet.create({
   },
   satirUst: { flexDirection: 'row', gap: SPACING.md, paddingVertical: SPACING.md },
   altAlta: { flexDirection: 'column', alignItems: 'flex-start', gap: 2 },
+  anahtarAltta: { flexDirection: 'column', alignItems: 'flex-end' },
   tamEn: { alignSelf: 'stretch', gap: 2 },
   deger: { maxWidth: '50%', textAlign: 'right' },
   basili: { opacity: 0.6 },

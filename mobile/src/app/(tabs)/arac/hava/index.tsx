@@ -56,13 +56,13 @@ export default function HavaEkrani() {
         <NavRow
           ikon="square.stack.3d.down.right"
           href="/arac/hava/hafiza"
-          baslik="Kayıtlı yükseklikler"
-          altBaslik="Yerde, sürüş ve yüksek konum"
+          baslik="Yükseklik ve koruma"
+          altBaslik="Kayıtlı yükseklikler ve otomatik yükselme"
         />
         <NavRow
           ikon="scalemass"
           href="/arac/hava/denge"
-          baslik="Denge"
+          baslik="Denge ve kurulum"
           altBaslik="Köşe ağırlığı ve basınç dağılımı"
         />
       </Grup>
@@ -70,7 +70,7 @@ export default function HavaEkrani() {
       <Grup baslik="Güvenlik kuralları">
         <DataRow
           etiket="Hız kilidi"
-          altBaslik="Araç hareket ederken en düşük yüksekliğin altına inilmez"
+          altBaslik="Araç hareket ederken sürüş için belirlenen alt sınırın altına inilmez"
           deger="Kapatılamaz"
         />
         <DataRow

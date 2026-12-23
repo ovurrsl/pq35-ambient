@@ -7,7 +7,8 @@ import { Grup } from '@/components/ui/card';
 import { Dugme } from '@/components/ui/dugme';
 import { DataRow, MetinRow, ToggleRow } from '@/components/ui/row';
 import { Sayfa } from '@/components/ui/sayfa';
-import { kilitOznesi, kilitYetenegi, type KilitYetenegi } from '@/lib/biyometri';
+import { useKilitYetenegi } from '@/hooks/use-kilit-yetenegi';
+import { kilitOznesi, type KilitYetenegi } from '@/lib/biyometri';
 import { supabase } from '@/lib/supabase';
 import { kilidiDogrula, kilitTercihi, kilitTercihiYaz } from '@/lib/uygulama-kilidi';
 import { useAuth } from '@/state/auth-context';
@@ -16,7 +17,7 @@ import { useAuth } from '@/state/auth-context';
  * Güvenlik ayarları.
  *
  * İki durum var ve ekran ikisini ayırır:
- *   - Hesapla girilmişse kilit **her zaman açıktır**; saklanan oturumu zaten biyometri
+ *   - Hesapla girilmişse kilit **her zaman etkindir**; saklanan oturumu zaten biyometri
  *     açar ve arka planda kilitlenme kapatılamaz (CLAUDE.md §7.1).
  *   - Hesapsız kullanımda kilit bir tercihtir.
  *
@@ -27,17 +28,7 @@ export default function GuvenlikEkrani() {
   const { durum } = useAuth();
   const hesapli =
     durum.ad === 'acik' || (durum.ad === 'cevrimdisi' && durum.hesap === 'beklemede');
-  const [kilit, setKilit] = useState<KilitYetenegi | null>(null);
-
-  useEffect(() => {
-    let etkin = true;
-    void kilitYetenegi().then((yetenek) => {
-      if (etkin) setKilit(yetenek);
-    });
-    return () => {
-      etkin = false;
-    };
-  }, []);
+  const { kilit } = useKilitYetenegi();
 
   return (
     <Sayfa>
@@ -75,7 +66,11 @@ export default function GuvenlikEkrani() {
       </Grup>
 
       <Ayrinti>
-        {`${kilit ? kilitOznesi(kilit) : 'Cihaz kilidi'} sunucuya kimliğini kanıtlamaz; yalnızca bu cihazda saklanan oturum anahtarını açar. Sunucu seni Apple hesabınla tanır. Kayıtlı yüz ya da parmak izi değişirse saklanan anahtar geçersiz olur ve Apple ile yeniden girmen gerekir. Bluetooth eşleşmesi ve şifreleme iPhone ile araçtaki kart arasında kurulur.`}
+        {`${
+          hesapli
+            ? `${kilit?.saklanabilir ? kilitOznesi(kilit) : 'Face ID ya da Touch ID'} sunucuya kimliğini kanıtlamaz; oturum anahtarın bu cihazda saklanıyorsa onu açar. Cihaz parolası onu açamaz. Sunucu seni Apple hesabınla tanır. Kayıtlı yüz ya da parmak izi değişirse saklanan anahtar geçersiz olur ve Apple ile yeniden girmen gerekir.`
+            : 'Hesapsız kullandığın için saklanan bir oturum yok. Kilit, cihazı eline alan başkası araç denetimlerine ulaşamasın diye uygulamayı kapatır; Face ID ya da Touch ID tanımazsa cihaz parolası sorulur.'
+        } Bluetooth eşleşmesi ve şifreleme bu cihaz ile ışık denetleyicisi arasında kurulur.`}
       </Ayrinti>
     </Sayfa>
   );
@@ -89,7 +84,7 @@ function HesapliKilit({ kilit }: { kilit: KilitYetenegi | null }) {
       <DataRow
         etiket="Kilit"
         altBaslik={kilit?.saklanabilir ? `${kilit.ad} ile açılır` : undefined}
-        deger="Her zaman açık"
+        deger="Her zaman etkin"
       />
     </Grup>
   );
@@ -119,7 +114,7 @@ function KilitTercihi({ kilit }: { kilit: KilitYetenegi | null }) {
         if (sonuc.kind !== 'ok') {
           setHata(
             sonuc.kind === 'iptal'
-              ? 'Doğrulama tamamlanmadı, kilit kapalı kaldı.'
+              ? 'Doğrulama tamamlanmadı. Uygulama kilidi etkinleştirilmedi.'
               : 'Bu cihazda parola kurulu değil. Önce sistem ayarlarından parola kur.'
           );
           return;

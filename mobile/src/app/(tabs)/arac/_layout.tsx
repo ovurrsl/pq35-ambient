@@ -21,17 +21,13 @@ import { stackSecenekleri } from '@/theme/stack-secenekleri';
  */
 export default function AracLayout() {
   const { colors } = useTheme();
+  // Segment bir seçimdir: üç bölüm arasında ekran kaymaz, içerik yerinde değişir.
+  const bolum = { headerRight: () => <IletisimDugmesi />, animation: 'none' } as const;
   return (
     <Stack screenOptions={stackSecenekleri(colors, 'Araç')}>
-      <Stack.Screen name="index" options={{ title: 'Araç', headerRight: () => <IletisimDugmesi /> }} />
-      <Stack.Screen
-        name="konum"
-        options={{ title: 'Konum', headerRight: () => <IletisimDugmesi /> }}
-      />
-      <Stack.Screen
-        name="surusler"
-        options={{ title: 'Sürüşler', headerRight: () => <IletisimDugmesi /> }}
-      />
+      <Stack.Screen name="index" options={{ title: 'Araç', ...bolum }} />
+      <Stack.Screen name="konum" options={{ title: 'Konum', ...bolum }} />
+      <Stack.Screen name="surusler" options={{ title: 'Sürüşler', ...bolum }} />
       <Stack.Screen name="surus/[id]" options={{ title: 'Sürüş', headerBackTitle: 'Sürüşler' }} />
       <Stack.Screen name="performans" options={{ title: 'Performans' }} />
       <Stack.Screen name="iletisim" options={{ title: 'İletişim' }} />
@@ -39,7 +35,7 @@ export default function AracLayout() {
       <Stack.Screen name="hava/index" options={{ title: 'Hava süspansiyon' }} />
       <Stack.Screen
         name="hava/hafiza"
-        options={{ title: 'Hafıza ve ayarlar', headerBackTitle: 'Hava' }}
+        options={{ title: 'Yükseklik ve koruma', headerBackTitle: 'Hava' }}
       />
       <Stack.Screen
         name="hava/denge"

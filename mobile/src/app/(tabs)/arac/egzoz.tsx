@@ -5,6 +5,7 @@ import { Grup } from '@/components/ui/card';
 import { Dugme } from '@/components/ui/dugme';
 import { DataRow, ToggleRow } from '@/components/ui/row';
 import { Sayfa } from '@/components/ui/sayfa';
+import { useAltAlta } from '@/hooks/use-yazi-sigdirma';
 import { SPACING } from '@/theme/tokens';
 
 const hicbirSey = (): void => {};
@@ -17,19 +18,21 @@ const hicbirSey = (): void => {};
  * olmadığı da bilinmiyor, bu yüzden ekran konum değil "son komut" gösterir.
  */
 export default function EgzozEkrani() {
+  const altAlta = useAltAlta();
+  const dugme = [styles.dugme, altAlta && styles.tekSutun];
   return (
     <Sayfa>
-      <Bilgi baslik="Egzoz denetleyicisi takılı değil">
-        Takılınca valfi buradan açıp kapatabileceksin. Düğmeler o zamana kadar kapalı.
+      <Bilgi baslik="Egzoz valfi bağlı değil">
+        Bağlanınca valfi buradan açıp kapatırsın. Düğmeler o zamana kadar kapalı.
       </Bilgi>
 
       <Grup baslik="Valf">
         <DataRow etiket="Son komut" deger={null} yok="Yok" />
         <View style={styles.dugmeler}>
-          <View style={styles.dugme}>
+          <View style={dugme}>
             <Dugme baslik="Valfi aç" tur="ikincil" kilitli onPress={hicbirSey} />
           </View>
-          <View style={styles.dugme}>
+          <View style={dugme}>
             <Dugme baslik="Valfi kapat" tur="ikincil" kilitli onPress={hicbirSey} />
           </View>
         </View>
@@ -39,8 +42,7 @@ export default function EgzozEkrani() {
         baslik="Otomatik mod"
         not="Sınırlar araçta denenerek belirlenecek. Valf, sınırın hemen çevresinde sürekli açılıp kapanmaz.">
         <ToggleRow
-          baslik="Valfi kendisi yönetsin"
-          altBaslik="Devir ve hız sınırına göre açar, kapatır"
+          baslik="Devir ve hıza göre çalışsın"
           deger={false}
           onDegisim={hicbirSey}
           kilitli
@@ -50,7 +52,7 @@ export default function EgzozEkrani() {
       </Grup>
 
       <Bilgi ton="uyari" baslik="Valf açıkken araç daha sesli çalışır">
-        Muayene ve yerel gürültü kuralları sürücünün sorumluluğundadır.
+        Muayene ve yerel gürültü kurallarına uymak sana düşer.
       </Bilgi>
 
       <Ayrinti>
@@ -72,4 +74,5 @@ const styles = StyleSheet.create({
     paddingVertical: SPACING.md,
   },
   dugme: { flexGrow: 1, flexBasis: 130 },
+  tekSutun: { flexBasis: '100%' },
 });

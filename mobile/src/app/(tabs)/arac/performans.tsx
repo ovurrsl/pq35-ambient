@@ -26,7 +26,7 @@ export default function PerformansEkrani() {
         ))}
       </Grup>
 
-      <Grup baslik="Nasıl ölçülür?">
+      <Grup baslik="0–100 nasıl ölçülür?">
         <MetinRow no={1}>Araç dururken bekle.</MetinRow>
         <MetinRow no={2}>Kalkınca süre kendiliğinden başlar, hedef hızda durur.</MetinRow>
         <MetinRow no={3}>Sürüş sırasında ekrana dokunma. Sonuç listeye kendisi düşer.</MetinRow>

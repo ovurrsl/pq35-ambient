@@ -1,5 +1,5 @@
-import { useState, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { useEffect, useState, type ReactNode } from 'react';
+import { AccessibilityInfo, Platform, Pressable, StyleSheet, View } from 'react-native';
 import type { SFSymbol } from 'expo-symbols';
 
 import { useTheme } from '@/theme/theme-provider';
@@ -18,31 +18,49 @@ const TONLAR: Readonly<Record<BilgiTonu, { ikon: SFSymbol; renk: keyof ThemeColo
 };
 
 /**
+ * VoiceOver'a bir cümle okutur; sürmekte olan okumayı kesmez, sıraya girer.
+ *
+ * `accessibilityLiveRegion` iOS'ta hiçbir şey yapmaz, yalnızca Android içindir. Bu yüzden
+ * işlem sonuçları burada açıkça duyurulur.
+ */
+export function ekranOkuyucuyaSoyle(metin: string): void {
+  if (Platform.OS !== 'ios') return;
+  AccessibilityInfo.announceForAccessibilityWithOptions(metin, { queue: true });
+}
+
+/**
  * Kısa not: bilgi, uyarı, hata ya da onay.
  *
  * Eskiden her not kırmızı çerçeveli ve BÜYÜK HARF başlıklıydı — "bu uygulamada şifre
  * yoktur" ile "komut gönderilemedi" aynı görünüyordu. Kırmızı artık yalnızca hataya ait
  * (`color.md › Best practices`: "Avoid using the same color to mean different things").
  *
- * `hata` tonu ekran okuyucuya kendiliğinden okunur.
+ * `hata` tonu, ya da `duyur` verilen kutu, belirince ekran okuyucuya kendiliğinden okunur.
  */
 export function Bilgi({
   children,
   baslik,
   ton = 'bilgi',
+  duyur = ton === 'hata',
 }: {
   children: string;
   baslik?: string;
   ton?: BilgiTonu;
+  /** Bir işlemin sonucuysa `true`: ekranda belirdiği anda sesli okunur. */
+  duyur?: boolean;
 }) {
   const { colors } = useTheme();
   const { ikon, renk } = TONLAR[ton];
+  const okunan = baslik ? `${baslik}. ${children}` : children;
+
+  useEffect(() => {
+    if (duyur) ekranOkuyucuyaSoyle(okunan);
+  }, [duyur, okunan]);
+
   return (
     <View
       accessible
-      accessibilityRole={ton === 'hata' ? 'alert' : undefined}
-      accessibilityLiveRegion={ton === 'hata' ? 'assertive' : 'none'}
-      accessibilityLabel={baslik ? `${baslik}. ${children}` : children}
+      accessibilityLabel={okunan}
       style={[styles.kutu, { backgroundColor: colors.surface }]}>
       <Ikon ad={ikon} renk={renk} />
       <View style={styles.metin}>
@@ -76,7 +94,8 @@ export function Ayrinti({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={baslik}
-        accessibilityState={{ expanded: acik }}
+        // `expanded` durumu Türkçe telefonda da İngilizce okunur; değer olarak yazılır.
+        accessibilityValue={{ text: acik ? 'Genişletildi' : 'Daraltıldı' }}
         onPress={() => setAcik((a) => !a)}
         style={({ pressed }) => [styles.ayrintiBaslik, { opacity: pressed ? 0.6 : 1 }]}>
         <Metin tur="yardimci" renk="accent">
