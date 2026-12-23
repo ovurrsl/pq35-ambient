@@ -25,6 +25,14 @@ yarn-error.log*
 .env.local
 secrets.json
 
+# Expo web dışa aktarımı. mobile/.gitignore'a YAZILMAZ: o dosya runtime parmak izine
+# girer, değişince telefondaki derleme OTA güncellemesini almaz olur.
+mobile/dist-web/
+
+# Ham CAN logları — şasi numarası taşıyabilir, bu depo public
+firmware/logs/
+firmware-uno-r4/logs/
+
 # İşletim sistemi
 .DS_Store
 Thumbs.db
