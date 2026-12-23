@@ -478,7 +478,7 @@ Arayüz butonu ve metni cihazda ne varsa ona göre adlandırılır
 **Sert gerçek:** `expo-secure-store`'un `requireAuthentication` seçeneği `.biometryCurrentSet`
 kullanır — bu **yalnızca biyometridir, cihaz parolasına düşmez**. Kayıtlı biyometrisi olmayan
 bir cihazda korumalı girdi hiç oluşturulamaz. O durumda oturum saklanmaz ve her açılışta
-e-posta + şifre + TOTP gerekir; arayüz bunu açıkça söyler, sessizce geçmez.
+Apple ile giriş + TOTP gerekir; arayüz bunu açıkça söyler, sessizce geçmez.
 
 **"Face ID ile giriş yapılır" ifadesi yasaktır.** Face ID cihazda yereldir ve sunucuya hiçbir
 şey kanıtlamaz; sunucuya karşı kimlik JWT'dir. Kayıtlı yüz seti değişirse Keychain girdisi
