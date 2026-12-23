@@ -107,7 +107,8 @@ Dört ortam da derlenip doğrulandı; kendi kodumuzda uyarı yok.
 ## Kullanım (araçta)
 
 Seri terminalde bir şey yazıp Enter'a bas → o an işaretlenir. Boş Enter → etiketsiz
-işaret. `#stat` → o anki sayaçlar. `#sifirla` → sayaçları sıfırla.
+işaret. `#stat` → o anki sayaçlar. `#sifirla` → sayaçları sıfırla. Ekranda görünen her şey
+`logs/` altına da yazılır; analiz aracına o dosyayı ver.
 
 Yöntem: sakin bir taban al (hiçbir şey yapma), sonra **tek** bir şey yap ve işaretle.
 Aynı eylemi birkaç kez tekrarla — tekrarlanmayan bir değişiklik kanıt değildir.

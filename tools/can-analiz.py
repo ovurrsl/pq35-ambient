@@ -27,6 +27,7 @@ from __future__ import annotations
 
 import argparse
 import collections
+import re
 import sys
 from dataclasses import dataclass, field
 
@@ -54,11 +55,16 @@ class Log:
     uyarilar: int = 0
 
 
+# PlatformIO'nun `time` filtresi satır başına "12:34:56.789 > " ekler. Bizim ayarımızda kapalı,
+# ama Arduino IDE veya eski bir ayarla alınmış log da okunabilsin diye burada soyuluyor.
+SAAT_ONEKI = re.compile(r"^\d{2}:\d{2}:\d{2}\.\d{3} (?:>|->) ")
+
+
 def log_oku(yol: str) -> Log:
     log = Log()
     with open(yol, encoding="utf-8", errors="replace") as f:
         for ham in f:
-            satir = ham.strip()
+            satir = SAAT_ONEKI.sub("", ham.strip())
             if not satir:
                 continue
 

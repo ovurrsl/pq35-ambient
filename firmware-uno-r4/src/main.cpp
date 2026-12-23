@@ -92,6 +92,26 @@ uint64_t simdiUs() {
   return ustBitler + simdi;
 }
 
+/**
+ * 64 bit sayıyı ondalık metne çevirir.
+ *
+ * `%llu` KULLANILMAZ. R4 çekirdeği newlib-nano ile bağlanır ve onun `printf`'i 64 bit
+ * tamsayıyı tanımaz: damga yerine çöp basar, üstelik argüman kaydığı için ardından gelen
+ * ID ve uzunluk da bozulur. Derleyici uyarmaz, log ancak masada açılınca anlaşılır.
+ *
+ * `tampon` en az 21 bayt olmalı (20 hane + sonlandırıcı). Dönen adres tamponun içindedir.
+ */
+constexpr size_t US_TAMPON = 21;
+const char* usMetin(uint64_t deger, char (&tampon)[US_TAMPON]) {
+  char* p = tampon + US_TAMPON - 1;
+  *p = '\0';
+  do {
+    *--p = (char)('0' + (uint8_t)(deger % 10));
+    deger /= 10;
+  } while (deger);
+  return p;
+}
+
 const char* durumAdi() {
   if (listenonly::busOff()) return "bus-off";
   if (!listenonly::acikMi()) return "listen-only-DEGIL";
@@ -128,11 +148,12 @@ void basligiYaz() {
  */
 void frameYaz(const CanMsg& m) {
   char satir[96];
+  char us[US_TAMPON];
   const bool ext = m.isExtendedId();
   const uint32_t id = ext ? m.getExtendedId() : m.getStandardId();
 
-  int n = snprintf(satir, sizeof(satir), "%llu,%0*lX,%d,0,%d,",
-                   (unsigned long long)simdiUs(),
+  int n = snprintf(satir, sizeof(satir), "%s,%0*lX,%d,0,%d,",
+                   usMetin(simdiUs(), us),
                    ext ? 8 : 3,
                    (unsigned long)id,
                    ext ? 1 : 0,
@@ -160,8 +181,9 @@ void statYaz() {
    */
   const bool kayip = listenonly::cerceveKaybi() || g_dolulukUyarisi > 0;
 
-  yaz("@%llu,fps=%lu,toplam=%lu,kayip=%d,rx_err=%u,tx_err=%u,durum=%s\n",
-                (unsigned long long)simdiUs(), (unsigned long)fps,
+  char us[US_TAMPON];
+  yaz("@%s,fps=%lu,toplam=%lu,kayip=%d,rx_err=%u,tx_err=%u,durum=%s\n",
+                usMetin(simdiUs(), us), (unsigned long)fps,
                 (unsigned long)g_toplamFrame, kayip ? 1 : 0,
                 (unsigned)rxErr, (unsigned)txErr, durumAdi());
 
@@ -188,7 +210,8 @@ void statYaz() {
 }
 
 void isaretKoy(const String& etiket) {
-  yaz("!%llu,%s\n", (unsigned long long)simdiUs(),
+  char us[US_TAMPON];
+  yaz("!%s,%s\n", usMetin(simdiUs(), us),
                 etiket.length() ? etiket.c_str() : "isaret");
 }
 

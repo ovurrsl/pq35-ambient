@@ -76,7 +76,9 @@ Yöntem üç adımlı ve **üçüncüsü pazarlık konusu değil**:
    elinde onlarca aday kalır ve hepsi tesadüftür. Analiz aracı yalnızca **her tekrarda**
    değişen ID'leri öne çıkarır.
 
-Logu dosyaya almak için `pio device monitor > log.txt` yeterli.
+Terminalde görünen her şey kendiliğinden `logs/device-monitor-….log` dosyasına da yazılır;
+dosyanın yolu monitör açılırken ekrana basılır. Çıktıyı `>` ile yönlendirme: o zaman Enter ile
+işaret koyamazsın. `logs/` depoya girmez, çünkü ham CAN logu şasi numarasını taşıyabilir.
 
 ## Log biçimi
 
@@ -101,8 +103,8 @@ hattında çerçeve hızı birkaç katına çıkar; orada kayıp sayacını ayr�
 ## Analiz
 
 ```bash
-python3 ../tools/can-analiz.py ozet log.txt    # ID başına sayım, hız, değişen bit haritası
-python3 ../tools/can-analiz.py olay log.txt    # işaretlerin çevresinde ne değişti
+python3 ../tools/can-analiz.py ozet logs/….log    # ID başına sayım, hız, değişen bit haritası
+python3 ../tools/can-analiz.py olay logs/….log    # işaretlerin çevresinde ne değişti
 ```
 
 `olay` çıktısında **GÜÇLÜ ADAY** etiketi şu iki koşulun birlikte sağlandığı anlamına gelir:
